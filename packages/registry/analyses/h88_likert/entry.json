@@ -1,0 +1,74 @@
+{
+  "id": "h88_likert",
+  "number": 88,
+  "name": "Likert analysis and diverging bar",
+  "group": "H",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Summarising answers on an agreement scale, such as 1 to 5 or Disagree to Agree.",
+  "shape": "One row per person and one column per question. Every question must use the same scale.",
+  "inputs": [
+    {
+      "key": "items",
+      "label": "Question columns",
+      "type": "columns",
+      "kind": "any"
+    },
+    {
+      "key": "order",
+      "label": "Scale from lowest to highest, separated by commas (empty: numeric or alphabetical order)",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Diverging bar chart"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "survey",
+    "params": {
+      "items": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5"
+      ],
+      "order": "1, 2, 3, 4, 5, 6"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "{{best}} has the most answers in the upper half of the scale ({{best_pct:1}}%) and {{worst}} the fewest ({{worst_pct:1}}%)."
+    },
+    {
+      "text": "These are descriptions of the people who answered. To compare groups, use a test such as Mann-Whitney or Kruskal-Wallis."
+    }
+  ],
+  "results": [
+    {
+      "text": "{{k}} questions on a scale of {{levels}} answers, {{n}} people. Upper half of the scale: from {{worst_pct:1}}% ({{worst}}) to {{best_pct:1}}% ({{best}})."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Answers were summarised as percentages, medians and quartiles. Percentages use everyone who answered that question."
+    }
+  ]
+}

@@ -1,0 +1,111 @@
+{
+  "id": "e51_kaplan_meier",
+  "number": 51,
+  "name": "Kaplan-Meier survival and log-rank test",
+  "group": "E",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Describing the time until an event, such as death or relapse, when some people have not had it yet.",
+  "shape": "One row per person: follow-up time, whether the event happened, and optionally a group.",
+  "inputs": [
+    {
+      "key": "time",
+      "label": "Follow-up time",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "event",
+      "label": "Did the event happen?",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "yes",
+      "label": "Value that means the event happened (empty: the last in order)",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "group",
+      "label": "Group (optional)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "at",
+      "label": "Report survival at this time (0: do not)",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 1000000000.0
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Survival curves"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "lung",
+    "params": {
+      "time": "Days",
+      "event": "Status",
+      "yes": "dead",
+      "group": "Sex",
+      "at": 365
+    }
+  },
+  "interpretation": [
+    {
+      "text": "Survival differs between the groups of {{group}} (log-rank {{p:p}}).",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show a clear difference in survival between the groups of {{group}} (log-rank {{p:p}}). Not finding one is not proof that there is none.",
+      "if": "unclear"
+    },
+    {
+      "text": "Median survival is {{median}} units of {{time}}.",
+      "if": "median"
+    },
+    {
+      "text": "Fewer than half had the event, so the median survival is not reached.",
+      "if": "no_median"
+    }
+  ],
+  "results": [
+    {
+      "text": "{{n}} people, {{events}} events. Log-rank test: χ²({{df}}) = {{chi2:2}}, {{p:p}}.",
+      "if": "grouped"
+    },
+    {
+      "text": "{{n}} people, {{events}} events ({{event}} = {{yes}}).",
+      "unless": "grouped"
+    }
+  ],
+  "methods": [
+    {
+      "text": "Survival was estimated by the Kaplan-Meier method with {{conf}}% confidence intervals on the logarithmic scale."
+    },
+    {
+      "text": "Groups were compared with the log-rank test.",
+      "if": "grouped"
+    }
+  ]
+}

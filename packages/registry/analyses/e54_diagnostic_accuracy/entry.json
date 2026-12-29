@@ -1,0 +1,94 @@
+{
+  "id": "e54_diagnostic_accuracy",
+  "number": 54,
+  "name": "Sensitivity, specificity, PPV and NPV",
+  "group": "E",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Judging a yes/no test against the true condition.",
+  "shape": "One row per person: the test result and the true condition, each with two values.",
+  "inputs": [
+    {
+      "key": "test",
+      "label": "Test result",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "positive",
+      "label": "Value that means a positive test (empty: the last in order)",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "truth",
+      "label": "True condition",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "yes",
+      "label": "Value that means the condition is present (empty: the last in order)",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "prevalence",
+      "label": "Prevalence in your target population, % (0: use this sample)",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 99.9
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Accuracy with confidence intervals"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "diagnostic",
+    "params": {
+      "test": "S100b test",
+      "positive": "positive",
+      "truth": "Outcome",
+      "yes": "Poor"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The test finds {{sens:1}}% of those with the condition (sensitivity) and is correctly negative in {{spec:1}}% of those without it (specificity)."
+    },
+    {
+      "text": "After a positive test the chance of having the condition is {{ppv:1}}%; after a negative test the chance of not having it is {{npv:1}}%. Both depend on how common the condition is."
+    }
+  ],
+  "results": [
+    {
+      "text": "Sensitivity {{sens:1}}% ({{conf}}% CI {{sens_low:1}} to {{sens_high:1}}), specificity {{spec:1}}% ({{spec_low:1}} to {{spec_high:1}}), PPV {{ppv:1}}%, NPV {{npv:1}}%, n = {{n}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "{{test}} ({{positive}}) was compared with {{truth}} ({{yes}}). Confidence intervals for proportions are exact (Clopper-Pearson)."
+    },
+    {
+      "text": "Predictive values were calculated by Bayes' rule for a prevalence of {{prevalence}}%.",
+      "if": "adjusted"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "id": "e56_bland_altman",
+  "number": 56,
+  "name": "Bland-Altman agreement",
+  "group": "E",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Checking whether two ways of measuring the same thing give the same numbers.",
+  "shape": "One row per subject, with each method in its own column.",
+  "inputs": [
+    {
+      "key": "first",
+      "label": "First method",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "second",
+      "label": "Second method",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Bland-Altman plot"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "pefr",
+    "params": {
+      "first": "Large meter",
+      "second": "Mini meter"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "On average, {{first}} reads {{bias}} units different from {{second}} ({{conf}}% CI {{bias_low}} to {{bias_high}}; negative means lower)."
+    },
+    {
+      "text": "For most subjects the difference between the two methods lies between {{low}} and {{high}}. Whether that is close enough is a judgement about your field, not a statistical one."
+    },
+    {
+      "text": "The difference changes with the size of the measurement ({{p_slope:p}}), so one pair of limits does not fit the whole range.",
+      "if": "trend"
+    }
+  ],
+  "results": [
+    {
+      "text": "Mean difference {{bias}} (SD {{sd}}), limits of agreement {{low}} to {{high}}, n = {{n}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Agreement between {{first}} and {{second}} was assessed by the Bland-Altman method, with limits of agreement at the mean difference ± 1.96 SD."
+    }
+  ]
+}

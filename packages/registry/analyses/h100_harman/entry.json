@@ -1,0 +1,82 @@
+{
+  "id": "h100_harman",
+  "number": 100,
+  "name": "Common method bias (Harman's single-factor test)",
+  "group": "H",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Checking whether one factor dominates answers that all came from the same questionnaire.",
+  "shape": "One row per person and one column per item. Answers must be numbers, such as 1 to 5.",
+  "inputs": [
+    {
+      "key": "items",
+      "label": "All items of the questionnaire",
+      "type": "columns",
+      "kind": "numeric"
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Variance of each component"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "survey",
+    "params": {
+      "items": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5"
+      ]
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The first unrotated component holds {{first:1}}% of the variance, below the usual limit of 50%, so one factor does not dominate.",
+      "unless": "over"
+    },
+    {
+      "text": "The first unrotated component holds {{first:1}}% of the variance, above the usual limit of 50%. Common method bias is a concern.",
+      "if": "over"
+    },
+    {
+      "text": "This test is weak: passing it does not prove that common method bias is absent."
+    }
+  ],
+  "results": [
+    {
+      "text": "Harman's single-factor test: the first of {{over1}} components with an eigenvalue above 1 explained {{first:1}}% of the variance ({{k}} items, n = {{n}})."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Common method bias was checked with Harman's single-factor test, using an unrotated principal component analysis of all {{k}} items."
+    }
+  ]
+}

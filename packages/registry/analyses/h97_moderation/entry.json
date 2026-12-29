@@ -1,0 +1,106 @@
+{
+  "id": "h97_moderation",
+  "number": 97,
+  "name": "Moderation and interaction plot",
+  "group": "H",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Testing whether the effect of one variable depends on the level of another.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "y",
+      "label": "Outcome",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "x",
+      "label": "Predictor",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "w",
+      "label": "Moderator: number or category",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "controls",
+      "label": "Control variables (optional)",
+      "type": "columns",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "centre",
+      "label": "Centre the numeric variables at their means",
+      "type": "checkbox",
+      "default": true
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Interaction plot"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "mtcars",
+    "params": {
+      "y": "mpg",
+      "x": "hp",
+      "w": "wt",
+      "centre": true
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The effect of {{x}} on {{y}} depends on {{w}} ({{p:p}}; the interaction explains a further {{dr2_pct:1}}% of the variation).",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show that the effect of {{x}} on {{y}} depends on {{w}} ({{p:p}}). Not finding one is not proof that there is none.",
+      "unless": "significant"
+    },
+    {
+      "text": "With an interaction in the model, the coefficient of {{x}} alone is its effect at one value of {{w}}, not an overall effect. Read the slopes in the table instead."
+    },
+    {
+      "text": "An association does not show that one causes the other.",
+      "if": "significant"
+    }
+  ],
+  "results": [
+    {
+      "text": "Interaction of {{x}} and {{w}}: F({{df1}}, {{df2}}) = {{F:2}}, {{p:p}}, ΔR² = {{dr2:3}}; model R² = {{r2:3}}, n = {{n}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Moderation was tested by adding the product of {{x}} and {{w}} to a linear regression of {{y}}."
+    },
+    {
+      "text": "Slopes of {{x}} were calculated at the mean of {{w}} and one SD on either side, and the Johnson-Neyman method gave the values of {{w}} where the slope is significant.",
+      "if": "numeric"
+    },
+    {
+      "text": "Slopes of {{x}} were calculated in each group of {{w}}.",
+      "unless": "numeric"
+    }
+  ]
+}

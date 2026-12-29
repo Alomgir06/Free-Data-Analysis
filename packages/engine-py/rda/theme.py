@@ -49,6 +49,22 @@ def group_plot(data, ylabel, xlabel="", kind="mean"):
     return fig
 
 
+def heat(m, rows, cols, label, fmt="{:.2f}", cmap="Blues", lo=None, hi=None, xlabel="", ylabel=""):
+    """A table drawn as colours, with the value written in every cell."""
+    m = np.asarray(m, float)
+    fig, ax = new(max(3.6, 0.62 * m.shape[1] + 2), max(2.8, 0.42 * m.shape[0] + 1.4))
+    im = ax.imshow(m, cmap=cmap, vmin=lo, vmax=hi, aspect="auto")
+    for i, j in np.ndindex(*m.shape):
+        r, g, b, _ = im.cmap(im.norm(m[i, j]))
+        ax.text(j, i, fmt.format(m[i, j]), ha="center", va="center", fontsize=7, color="white" if 0.3 * r + 0.59 * g + 0.11 * b < 0.55 else "black")
+    ax.set_xticks(range(len(cols)), cols, rotation=45 if max(map(len, cols)) > 6 else 0, ha="right" if max(map(len, cols)) > 6 else "center")
+    ax.set_yticks(range(len(rows)), rows)
+    ax.set_xlabel(xlabel)
+    ax.set_ylabel(ylabel)
+    fig.colorbar(im, ax=ax, label=label, shrink=0.9)
+    return fig
+
+
 def export(fig, fmt, dpi=300):
     buf = io.BytesIO()
     kw = {"pil_kwargs": {"compression": "tiff_lzw"}} if fmt == "tiff" else {}

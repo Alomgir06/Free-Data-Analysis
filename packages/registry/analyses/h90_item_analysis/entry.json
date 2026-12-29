@@ -1,0 +1,78 @@
+{
+  "id": "h90_item_analysis",
+  "number": 90,
+  "name": "Item analysis (difficulty, discrimination)",
+  "group": "H",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Finding which questions of a test are too easy, too hard or do not separate strong from weak students.",
+  "shape": "One row per student and one column per question: 1 for right and 0 for wrong, or the option chosen together with an answer key.",
+  "inputs": [
+    {
+      "key": "items",
+      "label": "Question columns",
+      "type": "columns",
+      "kind": "any"
+    },
+    {
+      "key": "key",
+      "label": "Answer key in the same order, separated by commas (empty: the columns already hold 0 and 1)",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Difficulty and discrimination"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "quiz",
+    "params": {
+      "items": [
+        "Q1",
+        "Q2",
+        "Q3",
+        "Q4",
+        "Q5",
+        "Q6",
+        "Q7",
+        "Q8"
+      ],
+      "key": "A, C, B, D, A, B, C, D"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The students answered {{mean_pct:1}}% of the questions correctly on average. {{weak}} of {{k}} questions separate strong from weak students poorly (discrimination below 0.2)."
+    },
+    {
+      "text": "{{negative}} of them run the wrong way: weaker students did better. Check the key and the wording.",
+      "if": "negative"
+    }
+  ],
+  "results": [
+    {
+      "text": "{{k}} questions, {{n}} students, mean score {{mean:2}} (SD {{sd:2}}), KR-20 = {{kr20:3}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Difficulty is the share of correct answers. Discrimination is the correlation of an item with the total of the other items, and the difference in difficulty between the top and bottom 27% of students. Reliability is KR-20."
+    }
+  ]
+}

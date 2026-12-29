@@ -1,0 +1,81 @@
+{
+  "id": "h89_reliability",
+  "number": 89,
+  "name": "Cronbach's alpha and McDonald's omega",
+  "group": "H",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Checking whether the items of a scale hang together well enough to be added up.",
+  "shape": "One row per person and one column per item. Answers must be numbers, such as 1 to 5.",
+  "inputs": [
+    {
+      "key": "items",
+      "label": "Items of one scale",
+      "type": "columns",
+      "kind": "numeric"
+    },
+    {
+      "key": "reverse",
+      "label": "Reverse-worded items (optional)",
+      "type": "columns",
+      "kind": "numeric",
+      "optional": true
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Alpha if an item is left out"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "survey",
+    "params": {
+      "items": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5"
+      ],
+      "reverse": [
+        "A1"
+      ]
+    }
+  },
+  "interpretation": [
+    {
+      "text": "Cronbach's alpha is {{alpha:2}} ({{conf}}% CI {{ci_low:2}} to {{ci_high:2}}) and McDonald's omega is {{omega:2}}."
+    },
+    {
+      "text": "Values of 0.7 or more are often called acceptable, but alpha also rises simply with more items, and it does not show that the items measure one thing."
+    },
+    {
+      "text": "At least one item runs against the others. Check whether it is reverse-worded.",
+      "if": "negative"
+    }
+  ],
+  "results": [
+    {
+      "text": "α = {{alpha:3}} ({{conf}}% CI {{ci_low:3}} to {{ci_high:3}}), standardised α = {{std:3}}, ω = {{omega:3}}, {{k}} items, n = {{n}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Internal consistency was measured with Cronbach's alpha (Feldt confidence interval) and with McDonald's omega from a one-factor maximum likelihood model."
+    }
+  ]
+}

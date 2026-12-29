@@ -1,0 +1,117 @@
+{
+  "id": "h91_efa",
+  "number": 91,
+  "name": "Exploratory factor analysis (KMO, Bartlett)",
+  "group": "H",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Finding which questionnaire items belong together.",
+  "shape": "One row per person and one column per item. Answers must be numbers, such as 1 to 5.",
+  "inputs": [
+    {
+      "key": "items",
+      "label": "Items",
+      "type": "columns",
+      "kind": "numeric"
+    },
+    {
+      "key": "factors",
+      "label": "Number of factors (0: count the eigenvalues above 1)",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 15
+    },
+    {
+      "key": "rotation",
+      "label": "Rotation",
+      "type": "select",
+      "default": "promax",
+      "options": [
+        {
+          "value": "promax",
+          "label": "Promax: factors may correlate"
+        },
+        {
+          "value": "varimax",
+          "label": "Varimax: factors stay independent"
+        },
+        {
+          "value": "none",
+          "label": "None"
+        }
+      ]
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Scree plot",
+    "Loadings"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "survey",
+    "params": {
+      "items": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "E1",
+        "E2",
+        "E3",
+        "E4",
+        "E5"
+      ],
+      "factors": 3,
+      "rotation": "promax"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The sampling adequacy (KMO) is {{kmo:2}}; values above 0.6 are usually wanted. Bartlett's test ({{bartlett_p:p}}) shows that the items are correlated enough to analyse.",
+      "if": "suitable"
+    },
+    {
+      "text": "These items are not well suited to factor analysis (KMO {{kmo:2}}, Bartlett {{bartlett_p:p}}).",
+      "unless": "suitable"
+    },
+    {
+      "text": "{{m}} factors account for {{explained:1}}% of the variance. What a factor means is for you to judge from the items that load on it."
+    },
+    {
+      "text": "The number of factors was set by counting eigenvalues above 1, which often gives too many. Compare it with the scree plot.",
+      "if": "counted"
+    }
+  ],
+  "results": [
+    {
+      "text": "KMO = {{kmo:3}}; Bartlett's χ²({{bartlett_df}}) = {{bartlett:1}}, {{bartlett_p:p}}; {{m}} factors, {{explained:1}}% of variance, n = {{n}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Exploratory factor analysis used maximum likelihood extraction with {{rotation}} rotation on {{k}} items. Suitability was checked with the Kaiser-Meyer-Olkin measure and Bartlett's test of sphericity."
+    }
+  ]
+}

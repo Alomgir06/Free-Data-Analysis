@@ -1,0 +1,94 @@
+{
+  "id": "e55_risk_ratios",
+  "number": 55,
+  "name": "Odds ratio and relative risk",
+  "group": "E",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Comparing how often an outcome happens in exposed and unexposed people.",
+  "shape": "One row per person: exposure and outcome, each with two values.",
+  "inputs": [
+    {
+      "key": "exposure",
+      "label": "Exposure or treatment",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "exposed",
+      "label": "Value that means exposed (empty: the last in order)",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "outcome",
+      "label": "Outcome",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "yes",
+      "label": "Value that means the outcome happened (empty: the last in order)",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Ratios with confidence intervals"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "birthweight",
+    "params": {
+      "exposure": "Smoker",
+      "exposed": "yes",
+      "outcome": "Low weight",
+      "yes": "yes"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The outcome happened in {{risk1:1}}% of the exposed and {{risk0:1}}% of the unexposed: relative risk {{rr:2}} ({{conf}}% CI {{rr_low:2}} to {{rr_high:2}}), odds ratio {{or:2}} ({{or_low:2}} to {{or_high:2}})."
+    },
+    {
+      "text": "{{exposure}} and {{outcome}} are associated ({{p:p}}). That does not show that one causes the other.",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show a clear association ({{p:p}}). Not finding one is not proof that there is none.",
+      "unless": "significant"
+    },
+    {
+      "text": "In a case-control study, report the odds ratio only; the risks and the relative risk have no meaning there."
+    }
+  ],
+  "results": [
+    {
+      "text": "OR = {{or:2}} ({{conf}}% CI {{or_low:2}} to {{or_high:2}}); RR = {{rr:2}} ({{rr_low:2}} to {{rr_high:2}}); risk difference {{rd:1}} percentage points ({{rd_low:1}} to {{rd_high:1}}); χ²(1) = {{chi2:2}}, {{p:p}}, n = {{n}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "The odds ratio and relative risk of {{outcome}} ({{yes}}) were calculated for {{exposure}} ({{exposed}}) with Wald confidence intervals on the logarithmic scale. The p value is from Pearson's chi-square test without continuity correction."
+    },
+    {
+      "text": "Because a cell was empty, 0.5 was added to every cell for the two ratios.",
+      "if": "zero"
+    }
+  ]
+}

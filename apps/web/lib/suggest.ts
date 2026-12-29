@@ -8,8 +8,7 @@ const has = (q: string, words: string[]) => words.some((w) => (/^[a-z]/i.test(w)
 /** Row numbers and names: every value is different, so they are neither measurements nor groups. */
 const isId = (c: Column) => c.levels === c.n && c.n > 2 && (c.kind === "category" || (c.integer && /(^|[^a-z])(id|no|nr|number|serial|sl|index|subject|sample|patient)([^a-z]|$)/i.test(c.name)));
 const LATER: [string[], string][] = [
-  [["surviv", "kaplan"], "kaplan"], [["pca", "principal comp"], "pca (score"], [["cronbach", "reliab"], "cronbach"],
-  [["roc", "auc"], "roc curve"], [["cluster"], "clustering"], [["deseq", "rna-?seq", "differential expression"], "deseq2"], [["rmsf"], "rmsf"], [["hydrogen bond"], "hydrogen"],
+  [["cox", "hazard ratio"], "cox"], [["pca", "principal comp"], "pca (score"], [["confirmatory factor", "cfa"], "confirmatory"], [["cluster"], "clustering"], [["deseq", "rna-?seq", "differential expression"], "deseq2"], [["rmsf"], "rmsf"], [["hydrogen bond"], "hydrogen"],
 ];
 
 /** Suggestions from fixed rules, made in the browser. Used when AI is off, and nothing is sent anywhere. */
@@ -52,15 +51,34 @@ export function suggest(question: string, columns: Column[]): Advice {
   if (has(q, ["western", "blot", "band intens", "densitometr"])) add("d49_band_intensity", "Compares protein levels after dividing by the loading control.", g ? { group: g.name } : {});
   if (has(q, ["growth curve", "growth rate", "doubling", "gompertz"])) add("d47_growth_curve", "Finds the growth rate, doubling time and maximum.", fill({ time: like("time", "hour", "day", "age"), size: like("^od", "size", "weight", "density") }));
   if (has(q, ["rcbd", "block design", "split.?plot", "dmrt", "duncan", "(^|[^a-z])lsd([^a-z]|$)", "field trial", "ব্লক"])) add("d50_field_trial", "Analyses a field trial in blocks and compares the treatment means with letters.", fill({ block: usable.find((c) => has(c.name.toLowerCase(), ["block", "^rep"]))?.name }));
+  // Clinical and questionnaire work.
+  const yesNo = usable.filter((c) => c.levels === 2), items = usable.filter((c) => c.kind === "numeric" && c.integer && c.levels <= 11).slice(0, 30).map((c) => c.name);
+  const scale: Params = items.length > 2 ? { items } : {};
+  if (has(q, ["surviv", "kaplan", "log-?rank", "time to (event|death|relapse)", "বেঁচে থাকা"]) && !has(q, ["cell surviv"])) add("e51_kaplan_meier", "Shows how many are still free of the event over time, and compares groups.", fill({ time: like("time", "day", "month", "year", "follow"), event: yesNo.find((c) => has(c.name.toLowerCase(), ["status", "event", "death", "dead", "died", "censor", "relapse"]))?.name }));
+  if (has(q, ["(^|[^a-z])roc([^a-z]|$)", "(^|[^a-z])auc([^a-z]|$)", "cut-?off", "biomarker"])) add("e53_roc", "Measures how well a number separates people with and without a condition, and finds a cut-off.", fill({ truth: yesNo[0]?.name }));
+  if (has(q, ["sensitivity", "specificity", "ppv", "npv", "predictive value", "diagnostic", "রোগ নির্ণয়"])) add("e54_diagnostic_accuracy", "Compares a yes/no test with the true condition.", yesNo.length > 1 ? { test: yesNo[0].name, truth: yesNo[1].name } : {});
+  if (has(q, ["odds ratio", "relative risk", "risk ratio", "risk difference", "number needed", "(^|[^a-z])nnt", "exposure", "case.?control", "cohort", "ঝুঁকি"]) && !has(q, ["logistic", "regress"])) add("e55_risk_ratios", "Compares how often an outcome happens in exposed and unexposed people.", yesNo.length > 1 ? { exposure: yesNo[0].name, outcome: yesNo[1].name } : {});
+  if (has(q, ["bland", "two methods", "method comparison", "agree.*(method|device|instrument)"])) add("e56_bland_altman", "Checks whether two ways of measuring give the same numbers.", values.length > 1 ? { first: values[0].name, second: values[1].name } : {});
+  if (has(q, ["(^|[^a-z])icc([^a-z]|$)", "intraclass", "test.?retest", "(inter|intra).?rater", "raters?([^a-z]|$)"])) add("e60_icc", "Measures how closely raters or repeats agree on a numeric scale.");
+  if (has(q, ["kappa", "krippendorff", "(inter|intra).?(rater|coder)", "raters?([^a-z]|$)", "coders?([^a-z]|$)"])) add("j127_kappa", "Measures how far raters agree on categories, beyond chance.");
+  if (has(q, ["item analysis", "difficulty", "discrimination", "mcq", "exam question", "kr-?20"])) add("h90_item_analysis", "Finds test questions that are too easy, too hard or do not separate students.");
+  if (has(q, ["harman", "common method"])) add("h100_harman", "Checks whether one factor dominates all the answers.", scale);
+  if (has(q, ["factor anal", "(^|[^a-z])efa([^a-z]|$)", "kmo", "bartlett.*spher", "construct valid"]) && !has(q, ["confirmatory"])) add("h91_efa", "Finds which questionnaire items belong together.", scale);
+  if (has(q, ["cronbach", "omega", "internal consist"]) || (has(q, ["reliab"]) && picks.length === 0)) add("h89_reliability", "Checks whether the items of one scale can be added up.", scale);
+  if (has(q, ["moderation", "moderator", "moderating"])) add("h97_moderation", "Tests whether the effect of one variable depends on another.");
+  if (has(q, ["likert", "survey", "questionnaire", "agree.*disagree", "জরিপ", "প্রশ্নমালা", "প্রশ্নপত্র"]) && !has(q, ["regress"])) {
+    add("h88_likert", "Shows the answers to each question as percentages.", scale);
+    if (picks.length < 3) { add("h89_reliability", "Checks whether the items of one scale can be added up.", scale); add("h91_efa", "Finds which items belong together.", scale); }
+  }
   if (has(q, ["ordinal", "multinomial", "ordered categor", "likert.*regress"])) add("c33_ordinal_multinomial", "Relates an outcome with three or more categories to predictors.");
   if (has(q, ["poisson", "negative binomial", "count data", "count regress", "rate ratio"])) add("c34_count_regression", "Relates a count to one or more predictors.");
   if (has(q, ["nonlinear", "non-linear", "curve fit", "exponential", "half.?life", "decay"])) add("c35_nonlinear_fit", "Fits a curve such as decay, growth or a rise to a plateau.", values.length > 1 ? { x: values[0].name, y: values[1].name } : {});
   const xy: Params = values.length > 1 ? { x: values[0].name, y: values[1].name } : {};
   const isTwo = (c: Column) => c.levels === 2;
-  if (picks.length === 0 && has(q, ["logistic", "odds"]) || picks.length === 0 && (has(q, ["regress", "predict", "রিগ্রেশন"]) && usable.some((c) => isTwo(c) && named(c) === 0))) {
+  if (picks.length === 0 && has(q, ["logistic"]) || picks.length === 0 && (has(q, ["regress", "predict", "রিগ্রেশন"]) && usable.some((c) => isTwo(c) && named(c) === 0))) {
     const o = usable.filter(isTwo)[0];
     add("c32_logistic", "Relates a yes/no outcome to one or more predictors.", o ? { y: o.name } : {});
-  } else if (picks.length === 0 && has(q, ["regress", "predict", "রিগ্রেশন"])) {
+  } else if (picks.length === 0 && !has(q, ["cox", "hazard"]) && has(q, ["regress", "predict", "রিগ্রেশন"])) {
     add("c29_simple_regression", "One numeric outcome and one numeric predictor. Choose which is which.");
     add("c30_multiple_regression", "One numeric outcome and several predictors together.");
     add("c31_hierarchical_regression", "Tests whether extra predictors explain more.");

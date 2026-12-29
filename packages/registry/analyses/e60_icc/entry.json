@@ -1,0 +1,104 @@
+{
+  "id": "e60_icc",
+  "number": 60,
+  "name": "Intraclass correlation (ICC)",
+  "group": "E",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Measuring how closely raters or repeated measurements agree on a numeric scale.",
+  "shape": "One row per subject and one column per rater or repeat.",
+  "inputs": [
+    {
+      "key": "raters",
+      "label": "Rater or repeat columns",
+      "type": "columns",
+      "kind": "numeric"
+    },
+    {
+      "key": "model",
+      "label": "Design",
+      "type": "select",
+      "default": "2",
+      "options": [
+        {
+          "value": "1",
+          "label": "One-way: each subject had different raters"
+        },
+        {
+          "value": "2",
+          "label": "Two-way random, absolute agreement: raters stand for others"
+        },
+        {
+          "value": "3",
+          "label": "Two-way mixed, consistency: only these raters matter"
+        }
+      ]
+    },
+    {
+      "key": "unit",
+      "label": "Reliability of",
+      "type": "select",
+      "default": "single",
+      "options": [
+        {
+          "value": "single",
+          "label": "One rater"
+        },
+        {
+          "value": "average",
+          "label": "The mean of all raters"
+        }
+      ]
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Ratings of every subject"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "ratings",
+    "params": {
+      "raters": [
+        "Judge 1",
+        "Judge 2",
+        "Judge 3",
+        "Judge 4"
+      ],
+      "model": "2",
+      "unit": "single"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The {{name}} is {{icc:2}} ({{conf}}% CI {{ci_low:2}} to {{ci_high:2}})."
+    },
+    {
+      "text": "A common guide calls values below 0.5 poor, 0.5 to 0.75 moderate, 0.75 to 0.9 good and above 0.9 excellent. Judge by the whole interval, not only the estimate."
+    }
+  ],
+  "results": [
+    {
+      "text": "{{name}} = {{icc:3}} ({{conf}}% CI {{ci_low:3}} to {{ci_high:3}}), F({{df1}}, {{df2}}) = {{F:2}}, {{p:p}}; {{n}} subjects, {{k}} raters."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Reliability was measured with the intraclass correlation coefficient, {{name}}, in the notation of Shrout and Fleiss."
+    }
+  ]
+}

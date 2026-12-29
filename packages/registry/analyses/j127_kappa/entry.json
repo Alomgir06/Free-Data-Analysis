@@ -1,0 +1,156 @@
+{
+  "id": "j127_kappa",
+  "number": 127,
+  "name": "Cohen's kappa, Fleiss' kappa and Krippendorff's alpha",
+  "group": "J",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Measuring how far raters or coders agree on categories, beyond chance.",
+  "shape": "One row per item that was coded and one column per rater.",
+  "inputs": [
+    {
+      "key": "raters",
+      "label": "Rater columns",
+      "type": "columns",
+      "kind": "any"
+    },
+    {
+      "key": "method",
+      "label": "Measure",
+      "type": "select",
+      "default": "cohen",
+      "options": [
+        {
+          "value": "cohen",
+          "label": "Cohen's kappa: two raters"
+        },
+        {
+          "value": "fleiss",
+          "label": "Fleiss' kappa: two or more raters"
+        },
+        {
+          "value": "kripp",
+          "label": "Krippendorff's alpha: any number, gaps allowed"
+        }
+      ]
+    },
+    {
+      "key": "weights",
+      "label": "Weights",
+      "type": "select",
+      "default": "none",
+      "options": [
+        {
+          "value": "none",
+          "label": "None: all disagreements count the same"
+        },
+        {
+          "value": "linear",
+          "label": "Linear: for ordered categories"
+        },
+        {
+          "value": "quadratic",
+          "label": "Quadratic: for ordered categories"
+        }
+      ],
+      "showIf": {
+        "key": "method",
+        "values": [
+          "cohen"
+        ]
+      }
+    },
+    {
+      "key": "scale",
+      "label": "Kind of categories",
+      "type": "select",
+      "default": "nominal",
+      "options": [
+        {
+          "value": "nominal",
+          "label": "Unordered"
+        },
+        {
+          "value": "ordinal",
+          "label": "Ordered"
+        },
+        {
+          "value": "interval",
+          "label": "Numbers with equal steps"
+        }
+      ],
+      "showIf": {
+        "key": "method",
+        "values": [
+          "kripp"
+        ]
+      }
+    },
+    {
+      "key": "order",
+      "label": "Ordered categories from lowest to highest, separated by commas (empty: alphabetical or numeric order)",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Agreement"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "diagnoses",
+    "params": {
+      "raters": [
+        "Rater 1",
+        "Rater 2",
+        "Rater 3",
+        "Rater 4",
+        "Rater 5",
+        "Rater 6"
+      ],
+      "method": "fleiss"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "{{name}} is {{kappa:2}}. A value of 0 is what chance alone would give, and 1 is perfect agreement."
+    },
+    {
+      "text": "The {{conf}}% confidence interval is {{ci_low:2}} to {{ci_high:2}}.",
+      "if": "interval"
+    },
+    {
+      "text": "Kappa can be low even with high raw agreement when almost all items fall into one category."
+    }
+  ],
+  "results": [
+    {
+      "text": "{{name}} = {{kappa:3}}, z = {{z:2}}, {{p:p}}; {{n}} items, {{k}} raters, {{cats}} categories.",
+      "if": "tested"
+    },
+    {
+      "text": "{{name}} = {{kappa:3}}; {{n}} items, {{k}} raters, {{cats}} categories.",
+      "unless": "tested"
+    }
+  ],
+  "methods": [
+    {
+      "text": "Agreement between raters was measured with {{name}}."
+    }
+  ]
+}

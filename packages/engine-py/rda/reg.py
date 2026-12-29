@@ -70,6 +70,18 @@ def labels(s):
     return s.astype(int).astype(str) if whole else s.astype(str)
 
 
+def two_values(s, wanted, col):
+    """Turns a column with two values into True (the wanted one, or the last in order) and False."""
+    t = labels(s)
+    levels = sorted(t.unique())
+    if len(levels) != 2:
+        raise AnalysisError("two_values", f"'{col}' needs exactly two different values; it has {len(levels)}.")
+    yes = str(wanted or "").strip() or levels[1]
+    if yes not in levels:
+        raise AnalysisError("event", f"There is no '{yes}' in '{col}'. Its values are {levels[0]} and {levels[1]}.")
+    return (t == yes).to_numpy(), yes, next(v for v in levels if v != yes)
+
+
 def scatter(x, y, xlabel, ylabel, line=None):
     fig, ax = theme.new()
     ax.scatter(x, y, s=18, color=theme.COLORS[0], linewidths=0, alpha=0.8)
@@ -93,7 +105,8 @@ def forest(labels, mid, lo, hi, xlabel, zero=0.0, log=False):
     at = np.arange(len(labels))[::-1]
     mid, lo, hi = (np.asarray(v, float) for v in (mid, lo, hi))
     ax.errorbar(mid, at, xerr=[mid - lo, hi - mid], fmt="o", color=theme.COLORS[0], capsize=3, markersize=5)
-    ax.axvline(zero, color="black", linewidth=0.8, linestyle="--")
+    if zero is not None:
+        ax.axvline(zero, color="black", linewidth=0.8, linestyle="--")
     if log:
         ax.set_xscale("log")
         plain_log(ax.xaxis, hi.max() / lo.min())

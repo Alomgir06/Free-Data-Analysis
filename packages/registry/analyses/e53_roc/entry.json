@@ -1,0 +1,108 @@
+{
+  "id": "e53_roc",
+  "number": 53,
+  "name": "ROC curve and AUC",
+  "group": "E",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Measuring how well a number, such as a blood marker, separates people with and without a condition.",
+  "shape": "One row per person: the true condition and one or more markers.",
+  "inputs": [
+    {
+      "key": "truth",
+      "label": "True condition with two values",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "yes",
+      "label": "Value that means the condition is present (empty: the last in order)",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "markers",
+      "label": "Marker or markers",
+      "type": "columns",
+      "kind": "numeric"
+    },
+    {
+      "key": "direction",
+      "label": "The condition goes with",
+      "type": "select",
+      "default": "higher",
+      "options": [
+        {
+          "value": "higher",
+          "label": "Higher marker values"
+        },
+        {
+          "value": "lower",
+          "label": "Lower marker values"
+        }
+      ]
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "ROC curve"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "asah",
+    "params": {
+      "truth": "Outcome",
+      "yes": "Poor",
+      "markers": [
+        "S100b",
+        "NDKA"
+      ],
+      "direction": "higher"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "{{best}} separates the two conditions with an AUC of {{auc:3}} ({{conf}}% CI {{ci_low:3}} to {{ci_high:3}}). An AUC of 0.5 is no better than chance and 1 is perfect."
+    },
+    {
+      "text": "An AUC below 0.5 suggests that the direction is the wrong way round.",
+      "if": "reversed"
+    },
+    {
+      "text": "The best cut-off was chosen from the same people, so it will usually do less well in new ones."
+    }
+  ],
+  "results": [
+    {
+      "text": "{{best}}: AUC = {{auc:3}} ({{conf}}% CI {{ci_low:3}} to {{ci_high:3}}), {{p:p}} against 0.5; at the cut-off {{cut}}, sensitivity {{sens:1}}% and specificity {{spec:1}}% ({{events}} with and {{others}} without the condition).",
+      "if": "tested"
+    },
+    {
+      "text": "{{best}}: AUC = {{auc:3}} ({{conf}}% CI {{ci_low:3}} to {{ci_high:3}}), at the cut-off {{cut}}, sensitivity {{sens:1}}% and specificity {{spec:1}}% ({{events}} with and {{others}} without the condition).",
+      "unless": "tested"
+    }
+  ],
+  "methods": [
+    {
+      "text": "ROC curves were built for {{truth}} ({{yes}}). The standard error of the AUC was calculated by DeLong's method, and the cut-off maximises Youden's index."
+    },
+    {
+      "text": "AUCs from the same people were compared by DeLong's test with Holm's adjustment.",
+      "if": "many"
+    }
+  ]
+}

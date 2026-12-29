@@ -1,0 +1,140 @@
+{
+  "id": "f65_heatmap",
+  "number": 65,
+  "name": "Hierarchical clustering heatmap",
+  "group": "F",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Showing a table of measurements as colours, with similar samples placed next to each other.",
+  "shape": "One row per sample and one numeric column per measurement.",
+  "inputs": [
+    {
+      "key": "values",
+      "label": "Measurements",
+      "type": "columns",
+      "kind": "numeric"
+    },
+    {
+      "key": "label",
+      "label": "Sample names (optional)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "scale",
+      "label": "Scale every column to mean 0 and SD 1 (advised when units differ)",
+      "type": "checkbox",
+      "default": true
+    },
+    {
+      "key": "distance",
+      "label": "Distance between samples",
+      "type": "select",
+      "default": "euclidean",
+      "options": [
+        {
+          "value": "euclidean",
+          "label": "Euclidean"
+        },
+        {
+          "value": "manhattan",
+          "label": "Manhattan"
+        },
+        {
+          "value": "correlation",
+          "label": "1 - Pearson r: same shape, whatever the level"
+        }
+      ]
+    },
+    {
+      "key": "linkage",
+      "label": "How clusters are joined",
+      "type": "select",
+      "default": "ward",
+      "options": [
+        {
+          "value": "ward",
+          "label": "Ward (needs Euclidean)"
+        },
+        {
+          "value": "average",
+          "label": "Average (UPGMA)"
+        },
+        {
+          "value": "complete",
+          "label": "Complete"
+        },
+        {
+          "value": "single",
+          "label": "Single"
+        }
+      ]
+    },
+    {
+      "key": "clusters",
+      "label": "Number of clusters (0: choose by silhouette)",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 20
+    },
+    {
+      "key": "columns",
+      "label": "Reorder the measurements as well",
+      "type": "checkbox",
+      "default": true
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Clustered heatmap"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "arrests",
+    "params": {
+      "values": [
+        "Murder",
+        "Assault",
+        "UrbanPop",
+        "Rape"
+      ],
+      "label": "State",
+      "scale": true,
+      "clusters": 4
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The samples were cut into {{clusters}} clusters, the largest with {{largest}} of {{n}} samples. The mean silhouette width is {{sil:2}}; values near 1 mean clear clusters and values near 0 mean overlapping ones."
+    },
+    {
+      "text": "With a silhouette this low, the clusters are weak and may not be real groups.",
+      "if": "weak"
+    },
+    {
+      "text": "Clustering always returns clusters, also in data that have none. Treat them as a description, not as a finding."
+    }
+  ],
+  "results": [
+    {
+      "text": "Hierarchical clustering ({{link_name}} linkage, {{dist_name}} distance) of {{n}} samples and {{k}} variables: {{clusters}} clusters, mean silhouette width {{sil:2}}, cophenetic correlation {{coph:2}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Samples were clustered hierarchically with {{link_name}} linkage on {{dist_name}} distances, {{scaling}}."
+    },
+    {
+      "text": "The number of clusters was the one with the largest mean silhouette width.",
+      "if": "chosen"
+    }
+  ]
+}

@@ -15,7 +15,7 @@ async function start() {
   }
   say("Starting the statistics engine");
   py.runPython('import sys; sys.path.insert(0, "/engine"); from rda import session, runner; import scipy.stats, statsmodels.formula.api');
-  return { s: py.globals.get("session"), r: py.globals.get("runner") };
+  return { py, s: py.globals.get("session"), r: py.globals.get("runner") };
 }
 const bytes = (p) => { const b = p.toJs(); p.destroy(); return b; };
 const commands = {
@@ -24,7 +24,10 @@ const commands = {
   load: ({ s }, m) => JSON.parse(s.load(m.bytes, m.name, m.sheet ?? 0)),
   loadMany: ({ s }, m) => JSON.parse(s.load_many(m.files, m.names)),
   qc: ({ s }, m) => JSON.parse(s.qc(JSON.stringify(m.actions))),
-  run: ({ s, r }, m) => {
+  run: async ({ py, s, r }, m) => {
+    // Large packages that only some analyses use are fetched the first time one of them runs.
+    const more = m.packages.filter((p) => !(p in py.loadedPackages));
+    if (more.length) { say("Downloading one more package for this analysis (about 5 MB, once)"); await py.loadPackage(more, { messageCallback() {} }); }
     const out = JSON.parse(s.run(m.analysis, JSON.stringify(m.params), JSON.stringify(m.packages), m.style));
     if (out.ok) out.figures = out.figures.map((f, i) => ({ ...f, png: bytes(r.figure_bytes(i, "png", 160)) }));
     return out;

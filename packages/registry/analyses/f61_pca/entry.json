@@ -1,0 +1,98 @@
+{
+  "id": "f61_pca",
+  "number": 61,
+  "name": "PCA (score, loading, scree)",
+  "group": "F",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Summarising many related measurements in a few new axes, to see patterns between samples.",
+  "shape": "One row per sample and one numeric column per measurement.",
+  "inputs": [
+    {
+      "key": "values",
+      "label": "Measurements",
+      "type": "columns",
+      "kind": "numeric"
+    },
+    {
+      "key": "group",
+      "label": "Colour the samples by (optional)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "label",
+      "label": "Sample names (optional)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "scale",
+      "label": "Scale every column to mean 0 and SD 1 (advised when units differ)",
+      "type": "checkbox",
+      "default": true
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Score plot",
+    "Loading plot",
+    "Scree plot"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "iris",
+    "params": {
+      "values": [
+        "Sepal.Length",
+        "Sepal.Width",
+        "Petal.Length",
+        "Petal.Width"
+      ],
+      "group": "Species",
+      "scale": true
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The first component holds {{pc1:1}}% of the variation and the first two together {{pc12:1}}%. {{top1}} weighs most on the first component."
+    },
+    {
+      "text": "Samples that lie close together in the score plot have similar measurements. PCA describes the data; it does not test whether groups differ."
+    },
+    {
+      "text": "The first two components leave out more than half of the variation, so distances in the score plot can mislead.",
+      "if": "weak"
+    }
+  ],
+  "results": [
+    {
+      "text": "PCA of {{k}} variables in {{n}} samples: PC1 explained {{pc1:1}}% and PC2 {{pc2:1}}% of the variance ({{pc12:1}}% together). {{over1}} components had an eigenvalue above the average."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Principal component analysis was run on {{k}} variables, {{scaling}}, by singular value decomposition."
+    },
+    {
+      "text": "Ellipses in the score plot mark {{conf}}% normal regions of each group.",
+      "if": "grouped"
+    }
+  ]
+}

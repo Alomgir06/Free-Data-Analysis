@@ -1,0 +1,82 @@
+{
+  "id": "f63_lda",
+  "number": 63,
+  "name": "Linear discriminant analysis",
+  "group": "F",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Finding the combination of measurements that best separates known groups.",
+  "shape": "One row per sample and one numeric column per measurement. One more column names the group.",
+  "inputs": [
+    {
+      "key": "values",
+      "label": "Measurements",
+      "type": "columns",
+      "kind": "numeric"
+    },
+    {
+      "key": "group",
+      "label": "Known group",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Discriminant scores"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "iris",
+    "params": {
+      "values": [
+        "Sepal.Length",
+        "Sepal.Width",
+        "Petal.Length",
+        "Petal.Width"
+      ],
+      "group": "Species"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The groups of {{group}} differ in these measurements (Wilks' test, {{p:p}}).",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show that the groups of {{group}} differ in these measurements ({{p:p}}). Not finding one is not proof that there is none.",
+      "unless": "significant"
+    },
+    {
+      "text": "When each row is left out in turn, {{cv:1}}% are put in the right group; always guessing the largest group would give {{base:1}}%."
+    },
+    {
+      "text": "The model is hardly better than guessing the largest group.",
+      "if": "poor"
+    }
+  ],
+  "results": [
+    {
+      "text": "Wilks' Λ = {{wilks:3}}, F({{df1}}, {{df2:1}}) = {{F:2}}, {{p:p}}. The first discriminant function holds {{ld1:1}}% of the separation. Correct classification: {{resub:1}}% in the same rows, {{cv:1}}% with cross-validation (n = {{n}})."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Linear discriminant analysis of {{k}} variables used the observed group shares as prior chances. Accuracy was estimated by {{cv_name}}."
+    }
+  ]
+}

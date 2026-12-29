@@ -1,0 +1,166 @@
+{
+  "id": "f66_kmeans_dbscan",
+  "number": 66,
+  "name": "K-means and DBSCAN",
+  "group": "F",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Dividing samples into clusters when you do not know the groups beforehand.",
+  "shape": "One row per sample and one numeric column per measurement.",
+  "inputs": [
+    {
+      "key": "values",
+      "label": "Measurements",
+      "type": "columns",
+      "kind": "numeric"
+    },
+    {
+      "key": "method",
+      "label": "Method",
+      "type": "select",
+      "default": "kmeans",
+      "options": [
+        {
+          "value": "kmeans",
+          "label": "K-means: round clusters, every sample gets one"
+        },
+        {
+          "value": "dbscan",
+          "label": "DBSCAN: dense areas of any shape, the rest is left out"
+        }
+      ]
+    },
+    {
+      "key": "k",
+      "label": "Number of clusters (0: choose by silhouette)",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 20,
+      "showIf": {
+        "key": "method",
+        "values": [
+          "kmeans"
+        ]
+      }
+    },
+    {
+      "key": "eps",
+      "label": "Neighbour distance (0: suggest from the data)",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 1000000000.0,
+      "showIf": {
+        "key": "method",
+        "values": [
+          "dbscan"
+        ]
+      }
+    },
+    {
+      "key": "minpts",
+      "label": "Samples needed for a dense area",
+      "type": "number",
+      "default": 5,
+      "min": 2,
+      "max": 100,
+      "showIf": {
+        "key": "method",
+        "values": [
+          "dbscan"
+        ]
+      }
+    },
+    {
+      "key": "scale",
+      "label": "Scale every column to mean 0 and SD 1 (advised when units differ)",
+      "type": "checkbox",
+      "default": true
+    },
+    {
+      "key": "seed",
+      "label": "Number that fixes the random choices",
+      "type": "number",
+      "default": 1,
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Clusters",
+    "Choosing the setting"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "iris",
+    "params": {
+      "values": [
+        "Sepal.Length",
+        "Sepal.Width",
+        "Petal.Length",
+        "Petal.Width"
+      ],
+      "method": "kmeans",
+      "k": 3,
+      "scale": true
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The samples fall into {{clusters}} clusters. The mean silhouette width is {{sil:2}}; values near 1 mean clear clusters and values near 0 mean overlapping ones.",
+      "if": "found"
+    },
+    {
+      "text": "DBSCAN did not find two or more separate dense areas with these settings.",
+      "unless": "found"
+    },
+    {
+      "text": "{{noise}} samples belong to no cluster.",
+      "if": "density"
+    },
+    {
+      "text": "With a silhouette this low, the clusters are weak and may not be real groups.",
+      "if": "weak"
+    },
+    {
+      "text": "K-means always returns the number of clusters it is asked for, also in data that have none.",
+      "unless": "density"
+    }
+  ],
+  "results": [
+    {
+      "text": "K-means clustering of {{n}} samples and {{k}} variables gave {{clusters}} clusters that hold {{between:1}}% of the total variation (mean silhouette width {{sil:2}}).",
+      "unless": "density"
+    },
+    {
+      "text": "DBSCAN (distance {{eps:3}}, at least {{minpts}} samples) of {{n}} samples and {{k}} variables: {{clusters}} clusters and {{noise}} unassigned samples.",
+      "if": "density"
+    }
+  ],
+  "methods": [
+    {
+      "text": "Samples were clustered by k-means with 50 random starts and Hartigan refinement, {{scaling}}.",
+      "unless": "density"
+    },
+    {
+      "text": "Samples were clustered with DBSCAN, {{scaling}}.",
+      "if": "density"
+    },
+    {
+      "text": "The number of clusters was the one with the largest mean silhouette width.",
+      "if": "chosen_k"
+    },
+    {
+      "text": "The neighbour distance was taken at the bend of the sorted nearest-neighbour distances.",
+      "if": "chosen_eps"
+    }
+  ]
+}

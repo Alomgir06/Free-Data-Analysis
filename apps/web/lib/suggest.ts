@@ -8,7 +8,7 @@ const has = (q: string, words: string[]) => words.some((w) => (/^[a-z]/i.test(w)
 /** Row numbers and names: every value is different, so they are neither measurements nor groups. */
 const isId = (c: Column) => c.levels === c.n && c.n > 2 && (c.kind === "category" || (c.integer && /(^|[^a-z])(id|no|nr|number|serial|sl|index|subject|sample|patient)([^a-z]|$)/i.test(c.name)));
 const LATER: [string[], string][] = [
-  [["cox", "hazard ratio"], "cox"], [["pca", "principal comp"], "pca (score"], [["confirmatory factor", "cfa"], "confirmatory"], [["cluster"], "clustering"], [["deseq", "rna-?seq", "differential expression"], "deseq2"], [["rmsf"], "rmsf"], [["hydrogen bond"], "hydrogen"],
+  [["cox", "hazard ratio"], "cox"], [["confirmatory factor", "cfa"], "confirmatory"], [["pls-?da"], "pls-da"], [["t-?sne", "umap"], "t-sne"], [["permanova"], "permanova"], [["svm", "support vector", "gradient boost", "xgboost"], "svm"], [["deseq", "rna-?seq", "differential expression"], "deseq2"], [["rmsf"], "rmsf"], [["hydrogen bond"], "hydrogen"],
 ];
 
 /** Suggestions from fixed rules, made in the browser. Used when AI is off, and nothing is sent anywhere. */
@@ -70,6 +70,16 @@ export function suggest(question: string, columns: Column[]): Advice {
     add("h88_likert", "Shows the answers to each question as percentages.", scale);
     if (picks.length < 3) { add("h89_reliability", "Checks whether the items of one scale can be added up.", scale); add("h91_efa", "Finds which items belong together.", scale); }
   }
+  // Many measurements at once, grouping and prediction.
+  const all: Params = values.length > 1 ? { values: usable.filter((c) => c.kind === "numeric").map((c) => c.name) } : {}, by = groups.find((c) => c.kind === "category")?.name;
+  const target = usable.find((c) => named(c) === 0)?.name ?? by, rest = usable.filter((c) => c.name !== target).map((c) => c.name);
+  if (has(q, ["(^|[^a-z])pca([^a-z]|$)", "principal comp", "score plot", "biplot", "scree", "multivariate"])) add("f61_pca", "Summarises many measurements in a few axes and shows patterns between samples.", { ...all, ...(by ? { group: by } : {}) });
+  if (has(q, ["discriminant", "(^|[^a-z])lda([^a-z]|$)"]) || (has(q, ["multivariate"]) && by)) add("f63_lda", "Finds the combination of measurements that best separates known groups.", { ...all, ...(by ? { group: by } : {}) });
+  if (has(q, ["heat ?map", "hierarch.*cluster", "dendrogram", "cluster"])) add("f65_heatmap", "Shows the table as colours, with similar samples side by side.", all);
+  if (has(q, ["k-?means", "dbscan", "cluster"]) && !has(q, ["hierarch"])) add("f66_kmeans_dbscan", "Divides the samples into clusters.", all);
+  if (has(q, ["random forest", "machine learning", "feature importance", "important (predictor|variable|feature)", "মেশিন লার্নিং"])) add("f69_random_forest", "Predicts from many predictors and shows which matter most.", target && rest.length ? { y: target, predictors: rest } : {});
+  if (has(q, ["cross.?valid", "confusion", "classif", "machine learning", "মেশিন লার্নিং"])) add("f71_cross_validation", "Measures how well a model predicts groups in rows it has not seen.", by ? { truth: by, predictors: usable.filter((c) => c.name !== by).map((c) => c.name) } : {});
+  if (has(q, ["lasso", "ridge", "elastic.?net", "penali[sz]ed", "regulari[sz]", "multicollinear", "too many predictors"])) add("c38_ridge_lasso", "Regression for many or strongly related predictors.");
   if (has(q, ["ordinal", "multinomial", "ordered categor", "likert.*regress"])) add("c33_ordinal_multinomial", "Relates an outcome with three or more categories to predictors.");
   if (has(q, ["poisson", "negative binomial", "count data", "count regress", "rate ratio"])) add("c34_count_regression", "Relates a count to one or more predictors.");
   if (has(q, ["nonlinear", "non-linear", "curve fit", "exponential", "half.?life", "decay"])) add("c35_nonlinear_fit", "Fits a curve such as decay, growth or a rise to a plateau.", values.length > 1 ? { x: values[0].name, y: values[1].name } : {});

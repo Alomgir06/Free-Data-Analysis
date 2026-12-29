@@ -1,0 +1,179 @@
+{
+  "id": "f71_cross_validation",
+  "number": 71,
+  "name": "Cross-validation and confusion matrix",
+  "group": "F",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Measuring how well a model predicts groups in rows it has not seen, or judging predictions you already have.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "truth",
+      "label": "True group",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "model",
+      "label": "Model",
+      "type": "select",
+      "default": "lda",
+      "options": [
+        {
+          "value": "lda",
+          "label": "Linear discriminant analysis"
+        },
+        {
+          "value": "logistic",
+          "label": "Logistic regression: two groups"
+        },
+        {
+          "value": "knn",
+          "label": "Nearest neighbours"
+        },
+        {
+          "value": "forest",
+          "label": "Random forest"
+        },
+        {
+          "value": "given",
+          "label": "None: I have a column of predictions"
+        }
+      ]
+    },
+    {
+      "key": "predictors",
+      "label": "Predictors",
+      "type": "columns",
+      "kind": "any",
+      "optional": true,
+      "showIf": {
+        "key": "model",
+        "values": [
+          "lda",
+          "logistic",
+          "knn",
+          "forest"
+        ]
+      }
+    },
+    {
+      "key": "predicted",
+      "label": "Predicted group",
+      "type": "column",
+      "kind": "any",
+      "optional": true,
+      "showIf": {
+        "key": "model",
+        "values": [
+          "given"
+        ]
+      }
+    },
+    {
+      "key": "folds",
+      "label": "Folds",
+      "type": "number",
+      "default": 5,
+      "min": 2,
+      "max": 20,
+      "showIf": {
+        "key": "model",
+        "values": [
+          "lda",
+          "logistic",
+          "knn",
+          "forest"
+        ]
+      }
+    },
+    {
+      "key": "neighbours",
+      "label": "Neighbours",
+      "type": "number",
+      "default": 5,
+      "min": 1,
+      "max": 50,
+      "showIf": {
+        "key": "model",
+        "values": [
+          "knn"
+        ]
+      }
+    },
+    {
+      "key": "seed",
+      "label": "Number that fixes the random choices",
+      "type": "number",
+      "default": 1,
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Confusion matrix"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib",
+    "scikit-learn"
+  ],
+  "demo": {
+    "dataset": "iris",
+    "params": {
+      "truth": "Species",
+      "model": "lda",
+      "predictors": [
+        "Sepal.Length",
+        "Sepal.Width",
+        "Petal.Length",
+        "Petal.Width"
+      ],
+      "folds": 5
+    }
+  },
+  "interpretation": [
+    {
+      "text": "{{accuracy:1}}% of rows were put in the right group ({{conf}}% CI {{acc_low:1}} to {{acc_high:1}}). Always guessing the largest group would give {{base:1}}%."
+    },
+    {
+      "text": "That is not clearly better than guessing the largest group.",
+      "if": "poor"
+    },
+    {
+      "text": "The groups differ much in size, so accuracy alone misleads. Look at the balanced accuracy ({{balanced:1}}%) and at each group.",
+      "if": "uneven"
+    }
+  ],
+  "results": [
+    {
+      "text": "{{model_name}}: accuracy {{accuracy:1}}% ({{conf}}% CI {{acc_low:1}} to {{acc_high:1}}), balanced accuracy {{balanced:1}}%, kappa = {{kappa:2}}, n = {{n}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "{{model_name}} was judged by {{folds}}-fold cross-validation, with every group spread evenly over the folds.",
+      "unless": "given"
+    },
+    {
+      "text": "Predicted groups were compared with the true groups in a confusion matrix.",
+      "if": "given"
+    },
+    {
+      "text": "The confidence interval for accuracy is exact (Clopper-Pearson)."
+    }
+  ]
+}

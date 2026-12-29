@@ -1,12 +1,13 @@
 """Runs every analysis on its sample data and keeps the result, so the site can show it at once."""
-import glob, json, os
+import json
 import pandas as pd
 from rda import runner
 
 ROWS = 12
-part, parts = map(int, SHARD.split("/"))
+part, parts, ids = SHARD.split("/")
+part, parts, ids = int(part), int(parts), ids.split(",")
 out = "/repo/packages/registry/examples"
-for n, f in enumerate(sorted(glob.glob("/repo/packages/registry/analyses/*/entry.json"))):
+for n, f in enumerate(f"/repo/packages/registry/analyses/{i}/entry.json" for i in ids):
     if n % parts != part - 1:
         continue
     e = json.load(open(f, encoding="utf8"))
@@ -25,4 +26,4 @@ for n, f in enumerate(sorted(glob.glob("/repo/packages/registry/analyses/*/entry
         open(f"{out}/{g['file']}", "wb").write(png)
     with open(f"{out}/{e['id']}.json", "w", encoding="utf8", newline="\n") as h:
         h.write(json.dumps(o, ensure_ascii=False, allow_nan=False) + "\n")
-print(f"part {SHARD} done")
+print(f"part {part}/{parts} done")

@@ -1,0 +1,118 @@
+{
+  "id": "c38_ridge_lasso",
+  "number": 38,
+  "name": "Ridge, Lasso, Elastic net",
+  "group": "C",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Predicting a number from many predictors, or from predictors that are strongly related to each other.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "y",
+      "label": "Outcome",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "predictors",
+      "label": "Predictors",
+      "type": "columns",
+      "kind": "any"
+    },
+    {
+      "key": "method",
+      "label": "Method",
+      "type": "select",
+      "default": "lasso",
+      "options": [
+        {
+          "value": "lasso",
+          "label": "Lasso: leaves out weak predictors"
+        },
+        {
+          "value": "ridge",
+          "label": "Ridge: keeps all, shrinks them"
+        },
+        {
+          "value": "elastic",
+          "label": "Elastic net: half and half"
+        }
+      ]
+    },
+    {
+      "key": "folds",
+      "label": "Cross-validation folds",
+      "type": "number",
+      "default": 10,
+      "min": 3,
+      "max": 20
+    },
+    {
+      "key": "seed",
+      "label": "Number that fixes the random choices",
+      "type": "number",
+      "default": 1,
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Cross-validation error",
+    "Coefficient paths"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib",
+    "scikit-learn"
+  ],
+  "demo": {
+    "dataset": "mtcars",
+    "params": {
+      "y": "mpg",
+      "predictors": [
+        "cyl",
+        "disp",
+        "hp",
+        "drat",
+        "wt",
+        "qsec",
+        "vs",
+        "am",
+        "gear",
+        "carb"
+      ],
+      "method": "lasso"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "At the penalty with the lowest cross-validation error, {{kept}} of {{terms}} terms keep a coefficient. At the stronger one-standard-error penalty, {{kept_1se}} remain."
+    },
+    {
+      "text": "The typical prediction error for new rows is about {{rmse}} units of {{y}}, against {{sd}} when always predicting the mean."
+    },
+    {
+      "text": "The model hardly predicts better than the mean does, so its coefficients deserve little trust.",
+      "if": "poor"
+    },
+    {
+      "text": "A term that is left out is not proven to be unimportant: of two related predictors, the lasso may keep either one.",
+      "unless": "ridge"
+    }
+  ],
+  "results": [
+    {
+      "text": "{{name}}: λ = {{lambda:3}} (minimum error) and {{lambda_1se:3}} (one standard error); cross-validated RMSE = {{rmse}}, R² = {{cvr2:3}}; {{kept}} of {{terms}} terms retained, n = {{n}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "{{y}} was modelled by {{name}} with standardised predictors. The penalty was chosen by {{folds}}-fold cross-validation over {{steps}} values."
+    }
+  ]
+}

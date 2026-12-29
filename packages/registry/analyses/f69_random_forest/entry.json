@@ -1,0 +1,123 @@
+{
+  "id": "f69_random_forest",
+  "number": 69,
+  "name": "Random forest",
+  "group": "F",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Predicting a group or a number from many predictors, without assuming straight-line effects.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "y",
+      "label": "Outcome",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "predictors",
+      "label": "Predictors",
+      "type": "columns",
+      "kind": "any"
+    },
+    {
+      "key": "task",
+      "label": "The outcome is",
+      "type": "select",
+      "default": "class",
+      "options": [
+        {
+          "value": "class",
+          "label": "A group or category"
+        },
+        {
+          "value": "number",
+          "label": "A number"
+        }
+      ]
+    },
+    {
+      "key": "trees",
+      "label": "Number of trees",
+      "type": "number",
+      "default": 500,
+      "min": 50,
+      "max": 2000
+    },
+    {
+      "key": "seed",
+      "label": "Number that fixes the random choices",
+      "type": "number",
+      "default": 1,
+      "min": 1,
+      "max": 100000
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Importance of each predictor",
+    "Prediction"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib",
+    "scikit-learn"
+  ],
+  "demo": {
+    "dataset": "iris",
+    "params": {
+      "y": "Species",
+      "predictors": [
+        "Sepal.Length",
+        "Sepal.Width",
+        "Petal.Length",
+        "Petal.Width"
+      ],
+      "task": "class"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The forest puts {{accuracy:1}}% of rows it had not seen in the right group ({{conf}}% CI {{acc_low:1}} to {{acc_high:1}}); always guessing the largest group would give {{base:1}}%.",
+      "if": "class"
+    },
+    {
+      "text": "The forest explains {{r2:1}}% of the variation in {{y}} in rows it had not seen, with a typical error of {{rmse}}.",
+      "unless": "class"
+    },
+    {
+      "text": "That is hardly better than guessing, so do not read anything into the importances.",
+      "if": "poor"
+    },
+    {
+      "text": "{{top}} matters most for the prediction. Importance does not show the direction of an effect, nor that it is a cause.",
+      "unless": "poor"
+    }
+  ],
+  "results": [
+    {
+      "text": "Random forest ({{trees}} trees, n = {{n}}): out-of-bag accuracy {{accuracy:1}}% ({{conf}}% CI {{acc_low:1}} to {{acc_high:1}}), kappa {{kappa:2}}. Most important predictor: {{top}}.",
+      "if": "class"
+    },
+    {
+      "text": "Random forest ({{trees}} trees, n = {{n}}): out-of-bag R² = {{r2:1}}%, RMSE = {{rmse}}. Most important predictor: {{top}}.",
+      "unless": "class"
+    }
+  ],
+  "methods": [
+    {
+      "text": "A random forest of {{trees}} trees tried {{mtry}} predictors at each split. Performance and permutation importance were measured on the rows left out of each tree (out-of-bag)."
+    }
+  ]
+}

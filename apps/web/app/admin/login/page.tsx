@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { cookies, headers } from "next/headers";
 import SendButton from "@/components/SendButton";
-import { auth, configured } from "@/lib/supabase";
+import { auth, configured, isAdmin } from "@/lib/supabase";
 export const metadata = { title: "Admin sign-in", robots: { index: false } };
 async function send(form: FormData) {
   "use server";
@@ -18,12 +18,14 @@ async function send(form: FormData) {
   redirect("/admin/login?sent=1");
 }
 export default async function Page({ searchParams }: { searchParams: Promise<{ sent?: string; failed?: string }> }) {
+  // Opening a used link again, or this page, should not hide the admin page from someone already signed in.
+  if (await isAdmin()) redirect("/admin");
   const { sent, failed } = await searchParams;
   return (
     <section className="panel" style={{ maxWidth: 420 }}>
       <h1>Admin sign-in</h1>
       {!configured ? <p>The admin area is not connected yet. Add the environment variables listed in .env.example.</p>
-        : sent ? <p>If that is the owner’s address, a sign-in link is on its way. Open it in this browser. If nothing arrives, wait a minute before asking again.</p>
+        : sent ? <p>If that is the owner’s address, a sign-in link is on its way. Open it in this browser. Only a few emails can be sent per hour, so if nothing arrives, check spam and try again in an hour.</p>
         : <form action={send}>{failed && <p className="error" role="alert">That link did not work. Links open once, in the browser that asked for them. Please request a new one.</p>}<label className="field"><span>Email</span><input name="email" type="email" required autoComplete="email" /></label><p /><SendButton /></form>}
     </section>
   );

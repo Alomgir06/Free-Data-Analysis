@@ -1,0 +1,106 @@
+{
+  "id": "j125_content_analysis",
+  "number": 125,
+  "name": "Content analysis (code count)",
+  "group": "J",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Counting how often each code or theme was given, comparing groups, and seeing which codes occur together.",
+  "shape": "One row per coded passage or answer. The codes stand in one column; several codes in a cell are separated by a semicolon.",
+  "inputs": [
+    {
+      "key": "codes",
+      "label": "Codes",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "sep",
+      "label": "Sign between several codes in a cell",
+      "type": "text",
+      "default": ";"
+    },
+    {
+      "key": "unit",
+      "label": "Document or person (optional: counts each once)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "group",
+      "label": "Group to compare (optional)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Codes",
+    "Codes that occur together",
+    "Codes by group"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "codes",
+    "params": {
+      "codes": "Codes",
+      "sep": ";",
+      "unit": "Participant",
+      "group": "Role"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The most used code is '{{first}}', given {{first_n}} times and found in {{first_units}} of the {{units}} {{what}} ({{first_pct:0}}%)."
+    },
+    {
+      "text": "'{{pair}}' occur together most often, in {{pair_n}} {{what}}.",
+      "if": "pairs"
+    },
+    {
+      "text": "The groups differ in how often '{{diff}}' is found.",
+      "if": "differs"
+    },
+    {
+      "text": "No code differs clearly between the groups. Not finding one is not proof that there is none.",
+      "if": "same"
+    },
+    {
+      "text": "A count shows how often something came up, not how important it was. Two people should code part of the material, with their agreement reported (Cohen's kappa)."
+    }
+  ],
+  "results": [
+    {
+      "text": "{{given}} codes of {{kinds}} kinds were given in {{units}} {{what}}. The most frequent was '{{first}}' (n = {{first_n}}; {{first_units}} {{what}}, {{first_pct:1}}%)."
+    },
+    {
+      "text": "Groups differed most in '{{top}}' ({{test}}, adjusted {{top_p:p}}).",
+      "if": "grouped"
+    }
+  ],
+  "methods": [
+    {
+      "text": "Codes were counted once per row; percentages refer to {{what}}."
+    },
+    {
+      "text": "For each code, the share of {{what}} that contain it was compared between groups with {{test}}, with Benjamini-Hochberg adjustment over the codes.",
+      "if": "grouped"
+    }
+  ]
+}

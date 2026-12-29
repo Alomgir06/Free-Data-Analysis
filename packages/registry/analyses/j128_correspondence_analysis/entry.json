@@ -1,0 +1,142 @@
+{
+  "id": "j128_correspondence_analysis",
+  "number": 128,
+  "name": "Correspondence analysis",
+  "group": "J",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Drawing a map of how the categories of two variables go together, such as words and speakers.",
+  "shape": "Either one row per case with two category columns (a third can hold counts), or a finished table of counts with the row names in the first column.",
+  "inputs": [
+    {
+      "key": "layout",
+      "label": "The data are",
+      "type": "select",
+      "default": "cases",
+      "options": [
+        {
+          "value": "cases",
+          "label": "One row per case or combination"
+        },
+        {
+          "value": "table",
+          "label": "A finished table of counts"
+        }
+      ]
+    },
+    {
+      "key": "rows",
+      "label": "Row categories",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "cols",
+      "label": "Column categories",
+      "type": "column",
+      "kind": "any",
+      "showIf": {
+        "key": "layout",
+        "values": [
+          "cases"
+        ]
+      }
+    },
+    {
+      "key": "count",
+      "label": "Counts (optional)",
+      "type": "column",
+      "kind": "numeric",
+      "optional": true,
+      "showIf": {
+        "key": "layout",
+        "values": [
+          "cases"
+        ]
+      }
+    },
+    {
+      "key": "values",
+      "label": "Columns with counts",
+      "type": "columns",
+      "kind": "numeric",
+      "showIf": {
+        "key": "layout",
+        "values": [
+          "table"
+        ]
+      }
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Map",
+    "Inertia"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "hair_eye",
+    "params": {
+      "layout": "cases",
+      "rows": "Hair",
+      "cols": "Eye",
+      "count": "Freq"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "Rows and columns are related: the pattern differs from what independence would give.",
+      "if": "significant"
+    },
+    {
+      "text": "The data show no clear relation between rows and columns, so do not read much into the map. Not finding one is not proof that there is none.",
+      "unless": "significant"
+    },
+    {
+      "text": "The first axis shows {{dim1:0}}% of the relation."
+    },
+    {
+      "text": "The two axes of the map show {{shown:0}}% of it.",
+      "if": "plane"
+    },
+    {
+      "text": "Categories far from the centre differ most from the average. Compare rows with rows and columns with columns; the distance between a row point and a column point has no exact meaning, only their direction from the centre does."
+    }
+  ],
+  "results": [
+    {
+      "text": "The rows and columns were related, χ²({{df}}) = {{chi2:2}}, {{p:p}} (n = {{n}}, total inertia {{inertia:4}}).",
+      "if": "significant"
+    },
+    {
+      "text": "The relation between rows and columns was not significant, χ²({{df}}) = {{chi2:2}}, {{p:p}} (n = {{n}}, total inertia {{inertia:4}}).",
+      "unless": "significant"
+    },
+    {
+      "text": "The first axis carried {{dim1:1}}% of the inertia."
+    },
+    {
+      "text": "The second axis carried {{dim2:1}}%.",
+      "if": "plane"
+    }
+  ],
+  "methods": [
+    {
+      "text": "Simple correspondence analysis: singular value decomposition of the standardised residuals. The map is symmetric, with rows and columns in principal coordinates."
+    }
+  ]
+}

@@ -182,5 +182,20 @@
 "i107_limits":["i107_cointegration","denmark",{"time":"Quarter","y":"LRM","xs":["LRY","IBO","IDE"],"method":"johansen","lags":2}],
 "i107_ardl_limits":["i107_cointegration","denmark",{"time":"Quarter","y":"LRM","xs":["LRY","IBO","IDE"],"method":"ardl","lags":2}],
 "i105_se":["i105_arima","airpassengers",{"time":"Month","value":"Passengers","ahead":24,"log":true,"choose":"manual","order":"0,1,1","seasonal":"0,1,1","constant":false}],
-"i105_mean_se":["i105_arima","canada",{"time":"Quarter","value":"U","ahead":8,"choose":"manual","order":"2,0,1","seasonal":"0,0,0","constant":true}]
+"i105_mean_se":["i105_arima","canada",{"time":"Quarter","value":"U","ahead":8,"choose":"manual","order":"2,0,1","seasonal":"0,0,0","constant":true}],
+"j119":["j119_word_frequency","comments",{"text":"Comment","stop":"en"}],
+"j119_phrases":["j119_word_frequency","comments",{"text":"Comment","size":"2","stop":"none","extra":"I, the"}],
+"j119_bangla":["j119_word_frequency","comments_bangla",{"text":"মন্তব্য","stop":"none"}],
+"j120":["j120_kwic_collocation","comments",{"text":"Comment","keyword":"session*","window":5,"least":2,"stop":"en","group":"Course"}],
+"j120_phrase":["j120_kwic_collocation","comments",{"text":"Comment","keyword":"the class","window":3,"least":2,"stop":"none","sort":"right"}],
+"j121":["j121_tfidf_keyness","comments",{"text":"Comment","group":"Course","target":"Online","stop":"en"}],
+"j121_rows":["j121_tfidf_keyness","comments",{"text":"Comment","stop":"none","least":1,"top":5}],
+"j124":["j124_diversity_readability","comments",{"text":"Comment","group":"Course"}],
+"j124_rows":["j124_diversity_readability","comments",{"text":"Comment","window":20}],
+"j125":["j125_content_analysis","codes",{"codes":"Codes","sep":";","unit":"Participant","group":"Role"}],
+"j125_rows":["j125_content_analysis","codes",{"codes":"Codes","sep":";","group":"Site"}],
+"j128":["j128_correspondence_analysis","hair_eye",{"layout":"cases","rows":"Hair","cols":"Eye","count":"Freq"}],
+"j128_table":["j128_correspondence_analysis","smoke",{"layout":"table","rows":"Staff","values":["none","light","medium","heavy"]}],
+"j129":["j129_social_network","karate",{"source":"From","target":"To"}],
+"j129_directed":["j129_social_network","advice",{"source":"Asks","target":"Asked","weight":"Times","directed":true}]
 }

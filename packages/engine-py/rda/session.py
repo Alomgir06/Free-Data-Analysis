@@ -47,13 +47,16 @@ def load(blob, name, sheet=0):
 
 
 def load_many(blobs, names):
-    """Several .xvg files opened together become one table, matched on time."""
+    """Several .xvg files opened together become one table, matched on time; several documents, one row per file."""
     global raw, table, steps, source
 
     def go():
         global raw, table, steps, source
         ns = list(names)
-        df = xvg.join([(n, data.read_table(bytes(b), n)) for b, n in zip(blobs, ns)])
+        if all(n.lower().endswith(data.WORDS) for n in ns):
+            df = data.read_documents([(n, bytes(b)) for b, n in zip(blobs, ns)])
+        else:
+            df = xvg.join([(n, data.read_table(bytes(b), n)) for b, n in zip(blobs, ns)])
         raw, table, steps, source = df, df, [], ", ".join(ns)
         last.clear()
         return _view(df)

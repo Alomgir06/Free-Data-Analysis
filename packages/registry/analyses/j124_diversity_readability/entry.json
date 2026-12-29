@@ -1,0 +1,114 @@
+{
+  "id": "j124_diversity_readability",
+  "number": 124,
+  "name": "Lexical diversity and readability",
+  "group": "J",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Measuring how varied the vocabulary is and how hard a text is to read.",
+  "shape": "One row per text, such as a comment or an answer, with the text in one column. A Word (.docx) or .txt file also works: every paragraph becomes a row.",
+  "inputs": [
+    {
+      "key": "text",
+      "label": "Text",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "group",
+      "label": "Group (optional: the texts of a group are joined)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "lang",
+      "label": "Language of the texts",
+      "type": "select",
+      "default": "en",
+      "options": [
+        {
+          "value": "en",
+          "label": "English"
+        },
+        {
+          "value": "other",
+          "label": "Another language: vocabulary only"
+        }
+      ]
+    },
+    {
+      "key": "window",
+      "label": "Words in the moving window for MATTR",
+      "type": "number",
+      "default": 50,
+      "min": 10,
+      "max": 1000
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Reading ease",
+    "Vocabulary"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "comments",
+    "params": {
+      "text": "Comment",
+      "group": "Course"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "All texts together have {{words}} words in {{sentences}} sentences, with {{types}} different words."
+    },
+    {
+      "text": "The Flesch reading ease is {{fre:1}}, which counts as {{level}}; the school grade needed is about {{fk:1}} by the Flesch-Kincaid formula.",
+      "if": "english"
+    },
+    {
+      "text": "In a window of {{window}} words, {{pct:0}}% of the words are different on average (MATTR).",
+      "if": "long"
+    },
+    {
+      "text": "Longer texts always repeat more words, so compare texts by MATTR or MTLD, not by the plain type-token ratio."
+    },
+    {
+      "text": "The formulas see only the length of words and sentences, not whether the content is clear. Syllables are estimated from the spelling.",
+      "if": "english"
+    }
+  ],
+  "results": [
+    {
+      "text": "The texts ({{words}} words, {{types}} types) had a type-token ratio of {{ttr:3}}."
+    },
+    {
+      "text": "MATTR over {{window}} words was {{mattr:3}}.",
+      "if": "long"
+    },
+    {
+      "text": "MTLD was {{mtld:1}}.",
+      "if": "has_mtld"
+    },
+    {
+      "text": "Flesch reading ease was {{fre:1}}, Flesch-Kincaid grade {{fk:1}}, Gunning fog {{fog:1}}, SMOG {{smog:1}}, ARI {{ari:1}} and Coleman-Liau {{cli:1}}.",
+      "if": "english"
+    }
+  ],
+  "methods": [
+    {
+      "text": "Lexical diversity was measured by the type-token ratio (TTR), Guiraud's R (types/√words), Yule's K, the moving-average TTR (MATTR) and MTLD (McCarthy and Jarvis 2010; limit 0.72, mean of both directions)."
+    },
+    {
+      "text": "Readability formulas used their published English coefficients. Syllables were estimated by a spelling rule that is right for 92% of the words in the CMU Pronouncing Dictionary; words of three or more syllables count as hard.",
+      "if": "english"
+    }
+  ]
+}

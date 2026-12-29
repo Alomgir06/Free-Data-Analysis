@@ -8,7 +8,7 @@ const has = (q: string, words: string[]) => words.some((w) => (/^[a-z]/i.test(w)
 /** Row numbers and names: every value is different, so they are neither measurements nor groups. */
 const isId = (c: Column) => c.levels === c.n && c.n > 2 && (c.kind === "category" || (c.integer && /(^|[^a-z])(id|no|nr|number|serial|sl|index|subject|sample|patient)([^a-z]|$)/i.test(c.name)));
 const LATER: [string[], string][] = [
-  [["cox", "hazard ratio"], "cox"], [["confirmatory factor", "cfa"], "confirmatory"], [["pls-?da"], "pls-da"], [["t-?sne", "umap"], "t-sne"], [["permanova"], "permanova"], [["svm", "support vector", "gradient boost", "xgboost"], "svm"], [["deseq", "rna-?seq", "differential expression"], "deseq2"], [["rmsf"], "rmsf"], [["hydrogen bond"], "hydrogen"],
+  [["cox", "hazard ratio"], "cox"], [["confirmatory factor", "cfa"], "confirmatory"], [["pls-?da"], "pls-da"], [["t-?sne", "umap"], "t-sne"], [["permanova"], "permanova"], [["svm", "support vector", "gradient boost", "xgboost"], "svm"], [["deseq", "rna-?seq", "differential expression"], "deseq2"], [["rmsf"], "rmsf"], [["hydrogen bond"], "hydrogen"], [["topic model"], "topic model"], [["sentiment"], "sentiment"], [["bibliometr"], "bibliometric"], [["thematic"], "thematic"],
 ];
 
 /** Suggestions from fixed rules, made in the browser. Used when AI is off, and nothing is sent anywhere. */
@@ -87,6 +87,19 @@ export function suggest(question: string, columns: Column[]): Advice {
   if (has(q, ["season(al|ality)?([^a-z]|$)", "decompos", "ঋতু", "মৌসুম"])) add("i103_decomposition", "Splits a series into trend, season and the rest.", one);
   if (has(q, ["time.?series", "over time", "টাইম সিরিজ", "সময়ের সাথে"]) && !has(q, ["compar", "group", "তুলনা"]) && picks.length === 0) {
     add("i103_decomposition", "Splits a series into trend, season and the rest.", one); add("i104_stationarity", "Checks whether a series keeps a stable level.", { ...at, ...(run.length ? { values: run.slice(0, 4) } : {}) }); add("i105_arima", "Forecasts a series from its own past.", one);
+  }
+  // Texts, codes and networks. A column of texts has a different entry in nearly every row.
+  const prose = columns.filter((c) => c.kind === "category" && c.levels > 0.8 * c.n), textual = (prose.find((c) => has(c.name.toLowerCase(), ["text", "comment", "answer", "review", "response", "opinion", "feedback", "মন্তব্য", "উত্তর", "মতামত"])) ?? prose.at(-1))?.name;
+  const inText: Params = textual ? { text: textual } : {}, side = groups.find((c) => c.kind === "category" && c.name !== textual)?.name;
+  if (has(q, ["word.?cloud", "(word|phrase|term) (frequenc|count)", "(frequent|common|used) (word|phrase|term)", "শব্দ"])) add("j119_word_frequency", "Counts the words or phrases used most and draws a word cloud.", inText);
+  if (has(q, ["kwic", "concordance", "colloca", "in context", "words? (near|around|beside)"])) add("j120_kwic_collocation", "Shows every use of a word in its context and the words found near it.", inText);
+  if (has(q, ["tf.?idf", "keyness", "key ?words?", "typical words?", "distinctive"])) add("j121_tfidf_keyness", "Finds the words that set one group of texts apart.", { ...inText, ...(side ? { group: side } : {}) });
+  if (has(q, ["readab", "flesch", "lexical", "vocabulary", "type.token", "(^|[^a-z])mtld", "(hard|easy|difficult) to read"])) add("j124_diversity_readability", "Measures how varied the words are and how hard a text is to read.", inText);
+  if (has(q, ["content analysis", "cod(e|ing) (count|frequenc)", "(count|coded).*(code|theme|passage|segment)", "co-?occurr"])) add("j125_content_analysis", "Counts codes or themes and compares groups.", fill({ codes: columns.find((c) => has(c.name.toLowerCase(), ["cod(e|es|ing)([^a-z]|$)", "theme", "categor"]))?.name }));
+  if (has(q, ["correspondence anal"])) add("j128_correspondence_analysis", "Draws a map of how two sets of categories go together.", two.length > 1 && two.every((c) => c.kind === "category") ? { rows: two[0].name, cols: two[1].name } : {});
+  if (has(q, ["social network", "network (anal|graph|map|density|central)", "centrality", "betweenness", "who (knows|is connected)", "নেটওয়ার্ক"])) add("j129_social_network", "Finds the most central members and the communities in a network.");
+  if (picks.length === 0 && has(q, ["text (anal|mining|data)", "analy[sz]e.*(text|comment|interview|transcript)", "interview", "transcript", "open.?ended", "লেখা", "সাক্ষাৎকার"]) && !has(q, ["thematic", "sentiment"])) {
+    add("j119_word_frequency", "Counts the words used most.", inText); add("j120_kwic_collocation", "Shows a word in its context.", inText); add("j125_content_analysis", "Counts codes, if the texts have been coded.");
   }
   // Many measurements at once, grouping and prediction.
   const all: Params = values.length > 1 ? { values: usable.filter((c) => c.kind === "numeric").map((c) => c.name) } : {}, by = groups.find((c) => c.kind === "category")?.name;

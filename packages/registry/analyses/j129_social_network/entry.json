@@ -1,0 +1,124 @@
+{
+  "id": "j129_social_network",
+  "number": 129,
+  "name": "Social network analysis",
+  "group": "J",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Studying who is connected to whom: the most central members, the density and the communities.",
+  "shape": "One row per tie: the two members it connects, and if wanted its strength.",
+  "inputs": [
+    {
+      "key": "source",
+      "label": "From",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "target",
+      "label": "To",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "weight",
+      "label": "Strength of the tie (optional)",
+      "type": "column",
+      "kind": "numeric",
+      "optional": true
+    },
+    {
+      "key": "directed",
+      "label": "Ties have a direction, such as 'asks advice from'",
+      "type": "checkbox",
+      "default": false
+    },
+    {
+      "key": "seed",
+      "label": "Number that fixes the random choices",
+      "type": "number",
+      "default": 1,
+      "min": 1,
+      "max": 100000
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Network",
+    "Central members"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib",
+    "networkx"
+  ],
+  "demo": {
+    "dataset": "karate",
+    "params": {
+      "source": "From",
+      "target": "To"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The network has {{nodes}} members and {{edges}} ties, which is {{density_pct:1}}% of all possible ties."
+    },
+    {
+      "text": "'{{first}}' has the most ties ({{first_k}}). '{{bridge}}' lies most often on the shortest path between others."
+    },
+    {
+      "text": "All members are connected with each other, directly or through others.",
+      "if": "connected"
+    },
+    {
+      "text": "The network falls into {{parts}} separate parts; the largest holds {{largest}} members.",
+      "unless": "connected"
+    },
+    {
+      "text": "{{groups}} communities were found, with a modularity of {{q:2}}.",
+      "if": "grouped"
+    },
+    {
+      "text": "Values above about 0.3 are usually read as a clear division.",
+      "if": "grouped"
+    },
+    {
+      "text": "Members who are missing from the data can change every measure, so report how the network was collected."
+    }
+  ],
+  "results": [
+    {
+      "text": "The {{kind}} network had {{nodes}} members and {{edges}} ties (density {{density:3}}, mean degree {{mean_k:2}}, transitivity {{transitivity:3}})."
+    },
+    {
+      "text": "The mean shortest path was {{path:2}} and the longest {{diameter}}.",
+      "if": "paths"
+    },
+    {
+      "text": "{{recip:0}}% of the ties were returned.",
+      "if": "directed"
+    },
+    {
+      "text": "'{{first}}' had the highest degree ({{first_k}}) and '{{bridge}}' the highest betweenness ({{bridge_v:3}})."
+    },
+    {
+      "text": "Community detection gave {{groups}} communities (modularity {{q:3}}).",
+      "if": "grouped"
+    }
+  ],
+  "methods": [
+    {
+      "text": "Network measures were computed with networkx. Betweenness and closeness use the number of steps, not the strength of ties, and are scaled to 0 to 1; closeness counts only the members that can be reached. PageRank (damping 0.85) uses the strength of ties."
+    },
+    {
+      "text": "Communities were found by greedy modularity maximisation (Clauset, Newman and Moore), ignoring direction."
+    },
+    {
+      "text": "Degree is the sum of incoming and outgoing ties.",
+      "if": "directed"
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "id": "j120_kwic_collocation",
+  "number": 120,
+  "name": "Concordance (KWIC) and collocation",
+  "group": "J",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Reading every use of a word in its context, and finding the words that keep company with it.",
+  "shape": "One row per text, such as a comment or an answer, with the text in one column. A Word (.docx) or .txt file also works: every paragraph becomes a row.",
+  "inputs": [
+    {
+      "key": "text",
+      "label": "Text",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "keyword",
+      "label": "Word or phrase to look for (* stands for any ending, as in teach*)",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "window",
+      "label": "Neighbouring words on each side",
+      "type": "number",
+      "default": 5,
+      "min": 1,
+      "max": 20
+    },
+    {
+      "key": "sort",
+      "label": "Order the lines by",
+      "type": "select",
+      "default": "text",
+      "options": [
+        {
+          "value": "text",
+          "label": "Place in the texts"
+        },
+        {
+          "value": "right",
+          "label": "The next word"
+        },
+        {
+          "value": "left",
+          "label": "The word before"
+        }
+      ]
+    },
+    {
+      "key": "least",
+      "label": "Smallest number of times together",
+      "type": "number",
+      "default": 2,
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "key": "stop",
+      "label": "Leave out common words",
+      "type": "select",
+      "default": "en",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "en",
+          "label": "English (the, and, is...)"
+        },
+        {
+          "value": "bn",
+          "label": "Bangla (এবং, এই, করে...)"
+        }
+      ]
+    },
+    {
+      "key": "extra",
+      "label": "Also leave out these words (optional)",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "group",
+      "label": "Group (optional: a separate line in the first figure)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Where it occurs",
+    "Words nearby"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "comments",
+    "params": {
+      "text": "Comment",
+      "keyword": "teacher*",
+      "least": 2,
+      "group": "Course"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "'{{keyword}}' occurs {{hits}} times, in {{inside}} of the {{texts}} texts ({{rate:1}} per 1,000 words)."
+    },
+    {
+      "text": "The word most strongly tied to it is '{{first}}': {{first_n}} times within {{window}} words, where {{first_e:1}} would be expected by chance.",
+      "if": "found"
+    },
+    {
+      "text": "No word appears near it clearly more often than chance would give.",
+      "unless": "found"
+    },
+    {
+      "text": "The p values treat every word as an independent draw, which running text is not, so use them to rank words rather than as proof."
+    }
+  ],
+  "results": [
+    {
+      "text": "'{{keyword}}' occurred {{hits}} times in {{inside}} of {{texts}} texts ({{rate:1}} per 1,000 words)."
+    },
+    {
+      "text": "Its strongest collocate within ±{{window}} words was '{{first}}' (O = {{first_n}}, E = {{first_e:2}}, G² = {{first_g:2}}, adjusted {{first_p:p}}, MI = {{first_mi:2}}).",
+      "if": "found"
+    }
+  ],
+  "methods": [
+    {
+      "text": "Collocates were counted within {{window}} words on each side, without crossing from one text to the next. Every other word of the texts was classed as inside or outside these windows, and each collocate was tested with the log-likelihood ratio (G²), with Benjamini-Hochberg adjustment. MI is log2(O/E) and t is (O − E)/√O. Collocates needed at least {{least}} occurrences together."
+    }
+  ]
+}

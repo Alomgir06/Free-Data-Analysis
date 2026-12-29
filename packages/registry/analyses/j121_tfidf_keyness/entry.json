@@ -1,0 +1,145 @@
+{
+  "id": "j121_tfidf_keyness",
+  "number": 121,
+  "name": "TF-IDF and keyness",
+  "group": "J",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Finding the words that set one text or group of texts apart from the others.",
+  "shape": "One row per text, such as a comment or an answer, with the text in one column. A Word (.docx) or .txt file also works: every paragraph becomes a row. A second column can hold a group, such as online or classroom.",
+  "inputs": [
+    {
+      "key": "text",
+      "label": "Text",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "group",
+      "label": "Group (needed for keyness; empty: every row is its own text)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "target",
+      "label": "Group to study against all others (empty: the first)",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "stop",
+      "label": "Leave out common words",
+      "type": "select",
+      "default": "en",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "en",
+          "label": "English (the, and, is...)"
+        },
+        {
+          "value": "bn",
+          "label": "Bangla (এবং, এই, করে...)"
+        }
+      ]
+    },
+    {
+      "key": "extra",
+      "label": "Also leave out these words (optional)",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "least",
+      "label": "Smallest number of uses of a word",
+      "type": "number",
+      "default": 3,
+      "min": 1,
+      "max": 1000
+    },
+    {
+      "key": "top",
+      "label": "Words shown for each text or group",
+      "type": "number",
+      "default": 10,
+      "min": 1,
+      "max": 50
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "TF-IDF",
+    "Keyness"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "comments",
+    "params": {
+      "text": "Comment",
+      "group": "Course",
+      "target": "Online"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "'{{first}}' is the word most typical of {{target}} compared with the rest: {{first_a}} uses against {{first_b}}, or {{first_ra:1}} against {{first_rb:1}} per 1,000 words.",
+      "if": "found"
+    },
+    {
+      "text": "No word is clearly more frequent in {{target}} than in the rest.",
+      "if": "nokey"
+    },
+    {
+      "text": "{{keys}} words are used more in {{target}} and {{anti}} words less, after adjusting for the number of words tested.",
+      "if": "keyness"
+    },
+    {
+      "text": "TF-IDF is highest for words used often in one text but found in few others; a word found in all of them gets 0."
+    },
+    {
+      "text": "The p values treat every word as an independent draw. One person who repeats a word can make it look typical, so check the column with the number of texts.",
+      "if": "keyness"
+    }
+  ],
+  "results": [
+    {
+      "text": "In {{target}} ({{na}} words) against the rest ({{nb}} words), {{keys}} words were significantly more frequent and {{anti}} less frequent (adjusted p < {{alpha}}).",
+      "if": "keyness"
+    },
+    {
+      "text": "The strongest key word was '{{first}}' (G² = {{first_g:2}}, adjusted {{first_p:p}}, log ratio = {{first_lr:2}}).",
+      "if": "found"
+    },
+    {
+      "text": "The highest TF-IDF was {{best_v:4}} for '{{best}}' in {{best_in}}.",
+      "if": "weighted"
+    }
+  ],
+  "methods": [
+    {
+      "text": "TF-IDF is the share of a word in all words counted in a text, times ln(N/df), where N is the number of texts or groups and df the number that contain the word."
+    },
+    {
+      "text": "Keyness was tested with the log-likelihood ratio (G², 1 df) on 2 × 2 tables of word counts, with Benjamini-Hochberg adjustment over all words with at least {{least}} uses. The log ratio is log2 of the relative frequencies; a count of 0 was set to 0.5 for it.",
+      "if": "keyness"
+    }
+  ]
+}

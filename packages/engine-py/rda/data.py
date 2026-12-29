@@ -3,10 +3,64 @@
 Nothing here removes or fills a value silently: every exclusion is written to the
 Result's step log, and imputation only happens through `apply_qc`, which runs the
 choices the user accepted."""
+import csv
 import io
+import zipfile
+from xml.etree import ElementTree
 import pandas as pd
 from . import xvg
 from .result import AnalysisError
+
+
+WORDS = (".docx", ".txt")
+
+
+def _decode(raw):
+    if raw[:2] in (b"\xff\xfe", b"\xfe\xff"):
+        return raw.decode("utf-16", "replace")
+    try:
+        return raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return raw.decode("cp1252", "replace")
+
+
+def _is_table(text):
+    """Whether a .txt file holds a table: the same number of short cells in every line, or one column of numbers."""
+    lines = [l for l in text.splitlines() if l.strip()][:200]
+    if len(lines) < 2:
+        return False
+    sep = max([",", ";", "\t"], key=lines[0].count)
+    rows = list(csv.reader(lines, delimiter=sep))
+    k = len(rows[0])
+    if k == 1:
+        return bool(pd.to_numeric(pd.Series([r[0] if r else "" for r in rows[1:]]), errors="coerce").notna().mean() > 0.8)
+    ends = lambda r: bool(r) and r[-1].rstrip().endswith((".", "?", "!", "।"))
+    return all(len(c) <= 60 for c in rows[0]) and not ends(rows[0]) and sum(map(ends, rows)) < 0.3 * len(rows) and sum(len(r) == k for r in rows) >= 0.9 * len(rows)
+
+
+def paragraphs(raw, filename):
+    """The paragraphs of a Word or text file."""
+    if filename.lower().endswith(".docx"):
+        w = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+        with zipfile.ZipFile(io.BytesIO(raw)) as z:
+            root = ElementTree.fromstring(z.read("word/document.xml"))
+        part = {w + "t": lambda e: e.text or "", w + "tab": lambda e: " ", w + "br": lambda e: " "}
+        out = ["".join(part[e.tag](e) for e in p.iter() if e.tag in part) for p in root.iter(w + "p")]
+    else:
+        out = _decode(raw).splitlines()
+    return [p.strip() for p in out if p.strip()]
+
+
+def read_documents(files):
+    """Several Word or text files: one row per file."""
+    try:
+        rows = [{"File": n, "Text": "\n".join(paragraphs(b, n))} for n, b in files]
+    except Exception as e:
+        raise AnalysisError("parse", f"One of the files could not be read as text: {e}")
+    empty = [r["File"] for r in rows if not r["Text"]]
+    if empty:
+        raise AnalysisError("empty", f"'{empty[0]}' contains no text.")
+    return pd.DataFrame(rows)
 
 
 def read_table(raw, filename, sheet=0):
@@ -18,16 +72,16 @@ def read_table(raw, filename, sheet=0):
             df = pd.read_excel(io.BytesIO(raw), sheet_name=sheet, engine="xlrd")
         elif name.endswith(".xvg"):
             df = xvg.read(raw.decode("utf-8", "replace"), filename)
+        elif name.endswith(".docx") or name.endswith(".txt") and not _is_table(_decode(raw)):
+            text = paragraphs(raw, filename)
+            df = pd.DataFrame({"Paragraph": range(1, len(text) + 1), "Text": text})
         elif name.endswith((".csv", ".tsv", ".txt")):
-            try:
-                text = raw.decode("utf-8-sig")
-            except UnicodeDecodeError:
-                text = raw.decode("cp1252")
+            text = _decode(raw)
             first = text.split("\n", 1)[0]
             sep = "\t" if name.endswith(".tsv") else max([",", ";", "\t"], key=first.count)
             df = pd.read_csv(io.StringIO(text), sep=sep)
         else:
-            raise AnalysisError("format", "Please upload a CSV, TSV, Excel or GROMACS .xvg file.")
+            raise AnalysisError("format", "Please upload a CSV, TSV, Excel, Word (.docx), text or GROMACS .xvg file.")
     except AnalysisError:
         raise
     except Exception as e:

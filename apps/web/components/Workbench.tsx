@@ -46,7 +46,7 @@ export default function Workbench() {
   }
   const open = (list: File[]) => guard("Reading your file", async () => {
     if (list.length > 1) {
-      if (!list.every((f) => /\.xvg$/i.test(f.name))) throw new Error("Only .xvg files can be opened together. Please choose one table at a time.");
+      if (![/\.xvg$/i, /\.(docx|txt)$/i].some((kind) => list.every((f) => kind.test(f.name)))) throw new Error("Only .xvg files, or only Word and text documents, can be opened together. Please choose one table at a time.");
       const size = list.reduce((n, f) => n + f.size, 0);
       if (size > LIMIT) throw new Error("These files are larger than 25 MB together. Please choose fewer or shorter files.");
       const files = await Promise.all(list.map(async (f) => new Uint8Array(await f.arrayBuffer())));
@@ -125,9 +125,9 @@ export default function Workbench() {
         {!file && <div className="intro"><h1>Statistics for your research data, free and without a login</h1><p>Your file stays in this browser. Every result shows its steps, its versions and the code that produced it.</p></div>}
         <section className="panel">
           <div className={file ? "drop small" : "drop"} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const l = [...e.dataTransfer.files]; if (l.length && !busy) open(l); }}>
-            <div>{file ? <><strong>{file.name}</strong><span className="muted"> {file.view.rows} rows, {file.view.columns.length} columns</span></> : <><strong>Drop a data file here</strong><p className="muted">CSV, TSV, Excel or GROMACS .xvg, up to 25 MB. The first row of a table should hold column names. Several .xvg files can be opened together.</p></>}</div>
+            <div>{file ? <><strong>{file.name}</strong><span className="muted"> {file.view.rows} rows, {file.view.columns.length} columns</span></> : <><strong>Drop a data file here</strong><p className="muted">CSV, TSV, Excel or GROMACS .xvg, up to 25 MB. The first row of a table should hold column names. For text analysis, Word (.docx) and .txt files also work. Several .xvg files or several documents can be opened together.</p></>}</div>
             <button className={file ? "" : "main"} disabled={!!busy} onClick={() => input.current?.click()}>{file ? "Open another file" : "Choose a file"}</button>
-            <input ref={input} type="file" hidden multiple accept=".csv,.tsv,.txt,.xlsx,.xlsm,.xls,.xvg" aria-label="Data file" onChange={(e) => { const l = [...(e.target.files ?? [])]; if (l.length) open(l); e.target.value = ""; }} />
+            <input ref={input} type="file" hidden multiple accept=".csv,.tsv,.txt,.docx,.xlsx,.xlsm,.xls,.xvg" aria-label="Data file" onChange={(e) => { const l = [...(e.target.files ?? [])]; if (l.length) open(l); e.target.value = ""; }} />
           </div>
           {sheets && <label className="field inline"><span>Sheet</span><select disabled={!!busy} onChange={(e) => { const i = Number(e.target.value); guard("Reading the sheet", async () => { const v = await load(sheets.bytes, sheets.name, false, i); if (entry) setParams(defaults(entry, v)); }); }}>{sheets.names.map((n, i) => <option key={n} value={i}>{n}</option>)}</select></label>}
           {file && <DataCheck key={file.name + file.raw.rows + file.raw.columns.map((c) => c.name).join()} raw={file.raw} view={file.view} busy={!!busy} apply={(actions) => guard("Applying your choices", async () => {

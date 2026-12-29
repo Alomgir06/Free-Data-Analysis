@@ -1,0 +1,121 @@
+{
+  "id": "j119_word_frequency",
+  "number": 119,
+  "name": "Word frequency and word cloud",
+  "group": "J",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Seeing which words or phrases are used most in a set of texts.",
+  "shape": "One row per text, such as a comment or an answer, with the text in one column. A Word (.docx) or .txt file also works: every paragraph becomes a row.",
+  "inputs": [
+    {
+      "key": "text",
+      "label": "Text",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "size",
+      "label": "Count",
+      "type": "select",
+      "default": "1",
+      "options": [
+        {
+          "value": "1",
+          "label": "Single words"
+        },
+        {
+          "value": "2",
+          "label": "Phrases of two words"
+        },
+        {
+          "value": "3",
+          "label": "Phrases of three words"
+        }
+      ]
+    },
+    {
+      "key": "stop",
+      "label": "Leave out common words",
+      "type": "select",
+      "default": "en",
+      "options": [
+        {
+          "value": "none",
+          "label": "None"
+        },
+        {
+          "value": "en",
+          "label": "English (the, and, is...)"
+        },
+        {
+          "value": "bn",
+          "label": "Bangla (এবং, এই, করে...)"
+        }
+      ]
+    },
+    {
+      "key": "extra",
+      "label": "Also leave out these words (optional)",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "top",
+      "label": "Words in the figures",
+      "type": "number",
+      "default": 20,
+      "min": 3,
+      "max": 60
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Most frequent words",
+    "Word cloud"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "comments",
+    "params": {
+      "text": "Comment",
+      "stop": "en"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The most used {{what}} is '{{first}}', with {{first_n}} uses in {{first_docs}} of the {{texts}} texts."
+    },
+    {
+      "text": "The {{shown}} most used make up {{share:0}}% of all {{counted}} counted."
+    },
+    {
+      "text": "Counts show what is mentioned, not what is meant: read the passages before drawing a conclusion. Forms such as 'student' and 'students' count as different words."
+    }
+  ],
+  "results": [
+    {
+      "text": "The {{texts}} texts held {{words}} words ({{types}} different). After leaving out common words, the most frequent {{what}} was '{{first}}' (n = {{first_n}}, {{first_rate:1}} per 1,000 words).",
+      "if": "stopped"
+    },
+    {
+      "text": "The {{texts}} texts held {{words}} words ({{types}} different). The most frequent {{what}} was '{{first}}' (n = {{first_n}}, {{first_rate:1}} per 1,000 words).",
+      "unless": "stopped"
+    }
+  ],
+  "methods": [
+    {
+      "text": "Texts were changed to small letters and split into words; frequencies are given as counts, per 1,000 words of the whole text, and as the number of texts that contain the word."
+    },
+    {
+      "text": "Phrases are neighbouring words; those that begin or end with a word left out were not counted.",
+      "if": "phrases"
+    }
+  ]
+}

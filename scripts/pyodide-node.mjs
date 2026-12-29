@@ -8,7 +8,7 @@ const { loadPyodide } = await import(pathToFileURL(path.join(root, "apps/web/nod
 const cache = path.join(root, ".pyodide-cache");
 mkdirSync(cache, { recursive: true });
 const py = await loadPyodide({ packageCacheDir: cache });
-await py.loadPackage(["numpy", "scipy", "pandas", "statsmodels", "matplotlib", "scikit-learn", "micropip"], { messageCallback() {} });
+await py.loadPackage(["numpy", "scipy", "pandas", "statsmodels", "matplotlib", "scikit-learn", "networkx", "micropip"], { messageCallback() {} });
 await py.runPythonAsync('import micropip; await micropip.install("openpyxl==3.1.5")');
 py.mountNodeFS("/repo", root);
 py.runPython('import sys; sys.path.insert(0, "/repo/packages/engine-py"); sys.dont_write_bytecode = True');

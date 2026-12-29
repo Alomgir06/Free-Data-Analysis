@@ -1,0 +1,90 @@
+{
+  "id": "c26_spearman_kendall",
+  "number": 26,
+  "name": "Spearman and Kendall correlation",
+  "group": "C",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Correlation for ranked or skewed data, or when the trend is steady but not straight.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "x",
+      "label": "First column",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "y",
+      "label": "Second column",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "method",
+      "label": "Method",
+      "type": "select",
+      "default": "spearman",
+      "options": [
+        {
+          "value": "spearman",
+          "label": "Spearman's rho"
+        },
+        {
+          "value": "kendall",
+          "label": "Kendall's tau-b"
+        }
+      ]
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Scatter plot"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "mtcars",
+    "params": {
+      "x": "hp",
+      "y": "mpg"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "{{x}} and {{y}} show a {{direction}} rank correlation ({{symbol}} = {{r:2}}, {{p:p}}).",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show a clear rank correlation between {{x}} and {{y}} ({{symbol}} = {{r:2}}, {{p:p}}). Not finding one is not proof that there is none.",
+      "unless": "significant"
+    },
+    {
+      "text": "An association does not show that one causes the other.",
+      "if": "significant"
+    }
+  ],
+  "results": [
+    {
+      "text": "{{x}} and {{y}}: {{symbol}} = {{r:2}}, {{p:p}}, n = {{n}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "The association between {{x}} and {{y}} was measured with {{method_name}}. The two-sided p value used {{how}}."
+    }
+  ]
+}

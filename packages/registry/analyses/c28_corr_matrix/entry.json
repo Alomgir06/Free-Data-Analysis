@@ -1,0 +1,108 @@
+{
+  "id": "c28_corr_matrix",
+  "number": 28,
+  "name": "Correlation matrix heatmap",
+  "group": "C",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Seeing the correlations among several numeric variables at once.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "values",
+      "label": "Numeric columns (at least two)",
+      "type": "columns",
+      "kind": "numeric"
+    },
+    {
+      "key": "method",
+      "label": "Method",
+      "type": "select",
+      "default": "pearson",
+      "options": [
+        {
+          "value": "pearson",
+          "label": "Pearson"
+        },
+        {
+          "value": "spearman",
+          "label": "Spearman"
+        }
+      ]
+    },
+    {
+      "key": "adjust",
+      "label": "Correct p values for the number of pairs",
+      "type": "select",
+      "default": "holm",
+      "options": [
+        {
+          "value": "holm",
+          "label": "Holm"
+        },
+        {
+          "value": "bonferroni",
+          "label": "Bonferroni"
+        },
+        {
+          "value": "fdr_bh",
+          "label": "Benjamini-Hochberg FDR"
+        },
+        {
+          "value": "none",
+          "label": "No correction"
+        }
+      ]
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Heatmap"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "mtcars",
+    "params": {
+      "values": [
+        "mpg",
+        "disp",
+        "hp",
+        "drat",
+        "wt",
+        "qsec"
+      ]
+    }
+  },
+  "interpretation": [
+    {
+      "text": "{{k_sig}} of {{pairs}} pairs of variables show a correlation at the chosen significance level ({{adjust_name}}). The largest in size is between {{top_x}} and {{top_y}} (r = {{top_r:2}})."
+    },
+    {
+      "text": "An association does not show that one causes the other."
+    }
+  ],
+  "results": [
+    {
+      "text": "{{method_name}} correlations were calculated among {{k}} variables (n = {{n}}); {{k_sig}} of {{pairs}} pairs had p below {{alpha}} ({{adjust_name}})."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Pairwise {{method_name}} correlations were calculated on rows complete for all chosen variables. P values: {{adjust_name}}."
+    }
+  ]
+}

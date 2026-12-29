@@ -8,7 +8,6 @@ const has = (q: string, words: string[]) => words.some((w) => (/^[a-z]/i.test(w)
 /** Row numbers and names: every value is different, so they are neither measurements nor groups. */
 const isId = (c: Column) => c.levels === c.n && c.n > 2 && (c.kind === "category" || (c.integer && /(^|[^a-z])(id|no|nr|number|serial|sl|index|subject|sample|patient)([^a-z]|$)/i.test(c.name)));
 const LATER: [string[], string][] = [
-  [["regress", "predict", "রিগ্রেশন"], "regression"], [["correlat", "relationship", "association", "সম্পর্ক"], "correlation"],
   [["ic50", "ec50", "dose.?response"], "dose-response"], [["surviv", "kaplan"], "kaplan"], [["pca", "principal comp"], "pca (score"], [["cronbach", "reliab"], "cronbach"],
   [["qpcr", "ct value", "ΔΔct"], "qpcr relative"], [["roc", "auc"], "roc curve"], [["cluster"], "clustering"], [["elisa", "standard curve"], "elisa"], [["deseq", "rna-?seq", "differential expression"], "deseq2"], [["rmsf"], "rmsf"], [["hydrogen bond"], "hydrogen"],
 ];
@@ -38,6 +37,22 @@ export function suggest(question: string, columns: Column[]): Advice {
   if (has(q, ["normal"])) checks();
   if (has(q, ["equal varian", "homogen", "levene"])) add("a04_equal_variance", "Checks whether the groups have a similar spread.", yg);
   if (has(q, ["transform", "log ", "skew", "normali[sz]ation", "z-?score"])) add("a07_transform", "Rescales a column, for example with a logarithm.", y ? { value: y.name } : {});
+  const xy: Params = values.length > 1 ? { x: values[0].name, y: values[1].name } : {};
+  const isTwo = (c: Column) => c.levels === 2;
+  if (has(q, ["logistic", "odds"]) || (has(q, ["regress", "predict", "রিগ্রেশন"]) && usable.some((c) => isTwo(c) && named(c) === 0))) {
+    const o = usable.filter(isTwo)[0];
+    add("c32_logistic", "Relates a yes/no outcome to one or more predictors.", o ? { y: o.name } : {});
+  } else if (has(q, ["regress", "predict", "রিগ্রেশন"])) {
+    add("c29_simple_regression", "One numeric outcome and one numeric predictor. Choose which is which.");
+    add("c30_multiple_regression", "One numeric outcome and several predictors together.");
+    add("c31_hierarchical_regression", "Tests whether extra predictors explain more.");
+  }
+  if (has(q, ["correlat", "relationship", "association", "সম্পর্ক"]) && !(nums.length === 0 && two.length === 2)) {
+    add("c25_pearson", "Measures how closely two numeric columns follow a straight line.", xy);
+    add("c26_spearman_kendall", "The same question for ranked or skewed data.", xy);
+    if (has(q, ["partial", "controlling", "adjust"])) add("c27_partial", "Correlation after removing what other variables explain.", xy);
+    if (values.length > 2) add("c28_corr_matrix", "Shows all the numeric columns at once.", { values: values.slice(0, 12).map((c) => c.name) });
+  }
   if (has(q, ["percent", "frequen", "count", "how many", "শতকরা", "কতগুলো"]) && picks.length === 0) add("a02_frequency", "Counts each category, with percentages.", groups[0] ? { row: groups[0].name, ...(groups[1] ? { column: groups[1].name } : {}) } : {});
   if (has(q, ["yes.?no", "categor", "proportion", "chi"]) && two.length === 2) {
     const p = { row: two[0].name, column: two[1].name };

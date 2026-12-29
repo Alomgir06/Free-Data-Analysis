@@ -1,0 +1,86 @@
+{
+  "id": "c31_hierarchical_regression",
+  "number": 31,
+  "name": "Hierarchical regression",
+  "group": "C",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Testing whether extra predictors explain more after the first ones are in the model.",
+  "shape": "One row per observation. Predictors may be numbers or categories.",
+  "inputs": [
+    {
+      "key": "y",
+      "label": "Outcome (y)",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "block1",
+      "label": "Step 1 predictors",
+      "type": "columns",
+      "kind": "any"
+    },
+    {
+      "key": "block2",
+      "label": "Predictors added in step 2",
+      "type": "columns",
+      "kind": "any"
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "R squared at each step"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "mtcars",
+    "params": {
+      "y": "mpg",
+      "block1": [
+        "wt"
+      ],
+      "block2": [
+        "hp",
+        "qsec"
+      ]
+    }
+  },
+  "interpretation": [
+    {
+      "text": "Adding {{block2}} explains a further {{dr2_pct:1}}% of the variation in {{y}} beyond {{block1}} ({{p:p}}).",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show that {{block2}} explain more of {{y}} beyond {{block1}} ({{p:p}}). Not finding one is not proof that there is none.",
+      "unless": "significant"
+    },
+    {
+      "text": "An association does not show that one causes the other.",
+      "if": "significant"
+    }
+  ],
+  "results": [
+    {
+      "text": "Step 1 ({{block1}}): R² = {{r2_1:3}}. Step 2 (adding {{block2}}): R² = {{r2_2:3}}, change = {{dr2:3}}, F({{df1}}, {{df2}}) = {{F:2}}, {{p:p}}, n = {{n}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Two nested linear models of {{y}} were compared: {{block1}} alone, then with {{block2}} added. Both used the same rows."
+    }
+  ]
+}

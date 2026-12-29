@@ -1,0 +1,87 @@
+{
+  "id": "c32_logistic",
+  "number": 32,
+  "name": "Binary logistic regression",
+  "group": "C",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Relating a yes/no outcome to one or more predictors.",
+  "shape": "One row per observation. The outcome has exactly two different values. Predictors may be numbers or categories.",
+  "inputs": [
+    {
+      "key": "y",
+      "label": "Outcome with two values",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "predictors",
+      "label": "Predictors",
+      "type": "columns",
+      "kind": "any"
+    },
+    {
+      "key": "event",
+      "label": "Value that counts as the event (empty: the last in order)",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Odds ratios",
+    "ROC curve"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "mtcars",
+    "params": {
+      "y": "am",
+      "predictors": [
+        "wt"
+      ],
+      "event": "1"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The predictors are related to whether {{y}} is {{event}} ({{p:p}}).",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show a clear relation between the predictors and whether {{y}} is {{event}} ({{p:p}}). Not finding one is not proof that there is none.",
+      "unless": "significant"
+    },
+    {
+      "text": "An odds ratio above 1 means higher odds of {{event}} as the predictor increases, with the other predictors held constant."
+    },
+    {
+      "text": "An association does not show that one causes the other.",
+      "if": "significant"
+    }
+  ],
+  "results": [
+    {
+      "text": "Logistic regression of {{y}} ({{event}}: {{events}} of {{n}}) on {{predictors}}: likelihood ratio χ²({{df}}) = {{chi2:2}}, {{p:p}}, McFadden R² = {{r2:3}}, AUC = {{auc:3}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "The probability that {{y}} is {{event}} was modelled by binary logistic regression on {{predictors}}, fitted by maximum likelihood. Confidence intervals and p values for single coefficients are Wald type."
+    }
+  ]
+}

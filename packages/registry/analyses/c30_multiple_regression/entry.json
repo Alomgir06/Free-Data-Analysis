@@ -1,0 +1,86 @@
+{
+  "id": "c30_multiple_regression",
+  "number": 30,
+  "name": "Multiple linear regression",
+  "group": "C",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Relating one numeric outcome to several predictors at the same time.",
+  "shape": "One row per observation. Predictors may be numbers or categories.",
+  "inputs": [
+    {
+      "key": "y",
+      "label": "Outcome (y)",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "predictors",
+      "label": "Predictors",
+      "type": "columns",
+      "kind": "any"
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Standardised coefficients",
+    "Residuals"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "mtcars",
+    "params": {
+      "y": "mpg",
+      "predictors": [
+        "wt",
+        "hp",
+        "qsec"
+      ]
+    }
+  },
+  "interpretation": [
+    {
+      "text": "Together, the predictors are related to {{y}} ({{p:p}}) and account for {{r2_pct:1}}% of its variation.",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show a clear relation between {{y}} and the predictors taken together ({{p:p}}). Not finding one is not proof that there is none.",
+      "unless": "significant"
+    },
+    {
+      "text": "Each coefficient describes one predictor with the others held constant."
+    },
+    {
+      "text": "Some predictors overlap strongly (largest VIF {{vif_max:1}}), so their separate coefficients are uncertain.",
+      "if": "collinear"
+    },
+    {
+      "text": "An association does not show that one causes the other.",
+      "if": "significant"
+    }
+  ],
+  "results": [
+    {
+      "text": "Multiple regression of {{y}} on {{predictors}} (n = {{n}}): F({{df1}}, {{df2}}) = {{F:2}}, {{p:p}}, R² = {{r2:3}}, adjusted R² = {{r2_adj:3}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "{{y}} was regressed on {{predictors}} by ordinary least squares, with all predictors entered together."
+    }
+  ]
+}

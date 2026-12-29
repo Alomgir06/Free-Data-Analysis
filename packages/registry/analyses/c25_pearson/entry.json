@@ -1,0 +1,74 @@
+{
+  "id": "c25_pearson",
+  "number": 25,
+  "name": "Pearson correlation",
+  "group": "C",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Measuring how closely two numeric variables follow a straight line together.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "x",
+      "label": "First column",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "y",
+      "label": "Second column",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Scatter plot"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "mtcars",
+    "params": {
+      "x": "wt",
+      "y": "mpg"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "{{x}} and {{y}} show a {{direction}} linear correlation (r = {{r:2}}, {{p:p}}).",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show a clear linear correlation between {{x}} and {{y}} (r = {{r:2}}, {{p:p}}). Not finding one is not proof that there is none.",
+      "unless": "significant"
+    },
+    {
+      "text": "An association does not show that one causes the other.",
+      "if": "significant"
+    }
+  ],
+  "results": [
+    {
+      "text": "{{x}} and {{y}}: r({{df}}) = {{r:2}} ({{conf}}% CI {{ci_low:2}} to {{ci_high:2}}), {{p:p}}, n = {{n}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "The linear association between {{x}} and {{y}} was measured with Pearson's correlation coefficient. The confidence interval used Fisher's z transformation."
+    }
+  ]
+}

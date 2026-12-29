@@ -25,7 +25,7 @@ def picture(fig):
 
 def words(axis):
     """Tick labels that are names rather than numbers."""
-    return [t for t in (x.get_text() for x in axis.get_ticklabels()) if t and not re.fullmatch(r"[−-]?[\d.]+", t)]
+    return [t for t in (x.get_text() for x in axis.get_ticklabels()) if t and not re.fullmatch(r"[−-]?[\d.]+(e[−+-]?\d+)?", t)]
 
 
 for n, f in enumerate(sorted(glob.glob(f"{ROOT}/packages/registry/analyses/*/entry.json"))):

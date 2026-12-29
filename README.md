@@ -24,6 +24,9 @@ variables in `.env.example`, placed in `apps/web/.env.local`.
     node scripts/pyodide-node.mjs validation/edits.py      # editing a figure never changes its data
     node --test validation/assist.test.mts                 # the AI cannot state numbers of its own
 
+After changing an analysis or the engine, rebuild the ready-made example results
+with `node scripts/examples.mjs`. The site does not build while one is out of date.
+
 To recompute the R values: `npm install` in `validation`, then `npm run reference`.
 
 Copyright (c) 2026 Alomgir Hossain. All rights reserved.

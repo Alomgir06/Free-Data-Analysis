@@ -7,6 +7,7 @@ import { call, watchProgress } from "@/lib/engine";
 import type { Entry, Failure, Outcome, Params, Planned, View } from "@/lib/types";
 import { safeParams } from "@/lib/suggest";
 import DataCheck from "./DataCheck";
+import Example from "./Example";
 import Helper from "./Helper";
 import ParamForm, { defaults } from "./ParamForm";
 import Results from "./Results";
@@ -157,6 +158,7 @@ export default function Workbench() {
           </section>
         ) : <p className="hint">Choose an analysis from the list to set it up, or to see it run on example data.</p>}
         <div role="status" className={busy ? "busy" : ""}>{busy}</div>
+        {entry && !out && <Example key={entry.id} entry={entry} />}
         {error && <p role="alert" className="error">{error}</p>}
         <div ref={results}>{out && <Results key={out.run} entry={out.entry} params={out.params} outcome={out.outcome} style={style} busy={!!busy} restyle={restyle} />}</div>
       </div>

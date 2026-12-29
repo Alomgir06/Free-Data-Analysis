@@ -1,0 +1,49 @@
+"""Compares every analysis with R. Relative tolerance 1e-6 unless listed below."""
+import json, math, sys, time, traceback
+import pandas as pd
+from rda import runner
+
+ROOT = "/repo"
+# Looser limits, each for a numerical reason rather than a disagreement in method.
+LOOSE = {"b22_dunnett": 1e-3,   # both sides integrate a multivariate t numerically
+         "a07_boxcox": 1e-4,    # iterative maximum search
+         "a08_t2": 1e-5, "a08_t1": 1e-5, "a08_anova": 1e-4, "a08_r": 1e-4, "a08_prop": 1e-4,  # R's root-finder tolerance
+         "b24_fisher": 2e-4, "b12_exact": 1e-6}
+ABS = {"b22_tukey": 1e-10}  # p near 1e-9: beyond the accuracy of either ptukey routine
+cases = json.load(open(f"{ROOT}/validation/cases.json"))
+want = {}
+part, parts = map(int, SHARD.split("/"))
+for line in open(f"{ROOT}/validation/reference/groups_a_b.tsv", encoding="utf8"):
+    if not line.startswith("#"):
+        c, k, v = line.rstrip("\n").split("\t")
+        want.setdefault(c, []).append((k, float(v)))
+unused = set(want) - set(cases)
+cases = dict(list(cases.items())[part - 1::parts])
+bad = done = 0
+took = []
+for c, (aid, ds, params) in cases.items():
+    t = time.time()
+    df = pd.read_csv(f"{ROOT}/validation/datasets/{ds}.csv") if ds else pd.DataFrame()
+    try:
+        res = runner.run(f"{ROOT}/packages/registry/analyses/{aid}/run.py", df, params, [])
+        json.dumps(res.payload([]), allow_nan=False)
+    except Exception:
+        bad += 1
+        print("FAIL", c, traceback.format_exc(limit=-2)); continue
+    took.append((round(time.time() - t, 1), c))
+    if c not in want:
+        bad += 1; print("FAIL", c, "no reference values"); continue
+    for k, v in want[c]:
+        if k.startswith("@"):
+            ti, r, col = k[1:].split("/", 2)
+            tb = res.tables[int(ti)]
+            got = tb["rows"][int(r)][tb["columns"].index(col)]
+        else:
+            got = res.numbers.get(k)
+        done += 1
+        if got is None or not math.isclose(got, v, rel_tol=LOOSE.get(c, 1e-6), abs_tol=ABS.get(c, 1e-12)):
+            bad += 1; print(f"FAIL {c} {k}: ours {got}  R {v}")
+print(f"slowest cases: {sorted(took, reverse=True)[:3]}")
+print(f"{done} values from {len(cases)} cases compared with R; {bad} problems; unused references: {sorted(unused)}")
+if bad or unused:
+    raise SystemExit(1)

@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.pyodide-cache/
+__pycache__/
+.env
+.env.*
+!.env.example
+.vercel/
+*.tsbuildinfo

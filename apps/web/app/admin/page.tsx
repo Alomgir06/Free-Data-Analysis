@@ -4,6 +4,7 @@ import { stats, type Row } from "@/lib/stats";
 import { byId } from "@/lib/registry";
 import { isAdmin } from "@/lib/supabase";
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 export const metadata = { title: "Admin", robots: { index: false } };
 function T({ title, rows, heads }: { title: string; rows: Row[]; heads: string[] }) {
   return <section className="panel"><h2>{title}</h2>{rows.length === 0 ? <p className="muted">Nothing recorded yet.</p> : <div className="scroll"><table><thead><tr>{heads.map((h) => <th key={h} scope="col">{h}</th>)}</tr></thead><tbody>{rows.map((r, i) => <tr key={i}>{Object.values(r).map((v, j) => <td key={j} className={typeof v === "number" ? "n" : ""}>{v}</td>)}</tr>)}</tbody></table></div>}</section>;

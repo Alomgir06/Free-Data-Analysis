@@ -1,6 +1,7 @@
 # Layout and schema proposal
 
-Status: awaiting approval. No application code exists and no SQL here has been run.
+Status: approved 2026-12-29. Step 1 is built. The SQL that was actually applied is in
+`supabase/migrations/`; where it differs from section 4, the migration is right.
 The site name is a placeholder; the database schema is called `rda` so that the
 name can change without a migration.
 
@@ -120,6 +121,7 @@ create table rda.page_views (
 );
 create index on rda.page_views (viewed_at);
 
+-- Later: roll page_views older than 90 days up into a daily_stats table.
 create table rda.daily_stats (      -- page_views older than 90 days roll up here
   day      date not null,
   country  char(2) not null default '??',

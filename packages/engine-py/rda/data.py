@@ -38,6 +38,10 @@ def read_table(raw, filename, sheet=0):
     return df
 
 
+def _n(k, one, many):
+    return f"{int(k)} {one if k == 1 else many}"
+
+
 def describe_columns(df):
     out = []
     for c in df.columns:
@@ -65,20 +69,20 @@ def apply_qc(df, actions):
         if kind == "to_numeric":
             before = df[c].notna().sum()
             df[c] = pd.to_numeric(df[c], errors="coerce")
-            log.append(f"Converted '{c}' to numbers; {int(before - df[c].notna().sum())} text entries became missing.")
+            log.append(f"Converted '{c}' to numbers; {_n(before - df[c].notna().sum(), 'text entry', 'text entries')} became missing.")
         elif kind == "drop_missing":
             n = len(df)
             df = df.dropna(subset=[c])
-            log.append(f"Removed {n - len(df)} rows with a missing value in '{c}'.")
+            log.append(f"Removed {_n(n - len(df), 'row', 'rows')} with a missing value in '{c}'.")
         elif kind in ("impute_mean", "impute_median"):
             n = int(df[c].isna().sum())
             v = df[c].mean() if kind == "impute_mean" else df[c].median()
             df[c] = df[c].fillna(v)
-            log.append(f"Filled {n} missing values in '{c}' with the column {kind[7:]} ({v:.6g}).")
+            log.append(f"Filled {_n(n, 'missing value', 'missing values')} in '{c}' with the column {kind[7:]} ({v:.6g}).")
         elif kind == "drop_duplicates":
             n = len(df)
             df = df.drop_duplicates()
-            log.append(f"Removed {n - len(df)} exact duplicate rows.")
+            log.append(f"Removed {_n(n - len(df), 'exact duplicate row', 'exact duplicate rows')}.")
         else:
             raise AnalysisError("qc_action", f"Unknown clean-up step: {kind}")
     return df.reset_index(drop=True), log

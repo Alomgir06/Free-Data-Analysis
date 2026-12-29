@@ -1,0 +1,70 @@
+{
+  "id": "a04_equal_variance",
+  "number": 4,
+  "name": "Equal-variance tests",
+  "group": "A",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Before comparing group means.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "value",
+      "label": "Numeric column",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "group",
+      "label": "Group column",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Box plot by group"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "spray",
+    "params": {
+      "value": "count",
+      "group": "spray"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The spread differs between groups (Brown-Forsythe F({{df1}}, {{df2}}) = {{F:2}}, {{p:p}}). A Welch test, which does not assume equal variances, is the correct choice for comparing means.",
+      "if": "significant"
+    },
+    {
+      "text": "No clear difference in spread was detected (Brown-Forsythe F({{df1}}, {{df2}}) = {{F:2}}, {{p:p}}).",
+      "unless": "significant"
+    }
+  ],
+  "results": [
+    {
+      "text": "Brown-Forsythe test: F({{df1}}, {{df2}}) = {{F:2}}, {{p:p}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Homogeneity of variance was assessed with the Brown-Forsythe test, with Levene's test reported alongside."
+    }
+  ]
+}

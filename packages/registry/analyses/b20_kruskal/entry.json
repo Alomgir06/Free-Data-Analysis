@@ -1,0 +1,91 @@
+{
+  "id": "b20_kruskal",
+  "number": 20,
+  "name": "Kruskal-Wallis and Dunn",
+  "group": "B",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Three or more groups when ANOVA is not suitable.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "value",
+      "label": "Numeric column",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "group",
+      "label": "Group column",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "adjust",
+      "label": "Correction for multiple comparisons",
+      "type": "select",
+      "default": "holm",
+      "options": [
+        {
+          "value": "holm",
+          "label": "Holm"
+        },
+        {
+          "value": "bonferroni",
+          "label": "Bonferroni"
+        },
+        {
+          "value": "fdr_bh",
+          "label": "Benjamini-Hochberg FDR"
+        }
+      ]
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Box plot by group"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "spray",
+    "params": {
+      "value": "count",
+      "group": "spray",
+      "adjust": "holm"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "At least one group tends to have different values from the others ({{p:p}}). {{n_sig}} of {{n_pairs}} pairwise comparisons remain significant after correction.",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show a clear difference among the {{k}} groups ({{p:p}}), so the pairwise comparisons should not be interpreted. Not finding a difference is not proof that there is none.",
+      "unless": "significant"
+    }
+  ],
+  "results": [
+    {
+      "text": "H({{df}}) = {{H:2}}, {{p:p}}, epsilon squared = {{eps2:3}}, n = {{n}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Groups were compared with the Kruskal-Wallis test followed by Dunn's test with {{adjust}} correction."
+    }
+  ]
+}

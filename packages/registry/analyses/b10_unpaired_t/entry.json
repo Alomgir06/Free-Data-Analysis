@@ -1,0 +1,87 @@
+{
+  "id": "b10_unpaired_t",
+  "number": 10,
+  "name": "Unpaired t-test (Welch, Student)",
+  "group": "B",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Comparing the means of two independent groups.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "value",
+      "label": "Numeric column",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "group",
+      "label": "Group column (2 groups)",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "variant",
+      "label": "Version",
+      "type": "select",
+      "default": "welch",
+      "options": [
+        {
+          "value": "welch",
+          "label": "Welch (unequal variances allowed)"
+        },
+        {
+          "value": "student",
+          "label": "Student (equal variances assumed)"
+        }
+      ]
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Group means with individual values"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "tooth",
+    "params": {
+      "value": "len",
+      "group": "supp",
+      "variant": "welch"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The mean of {{group1}} ({{mean1}}) differs from that of {{group2}} ({{mean2}}) by {{diff}} ({{p:p}}).",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show a clear difference between {{group1}} ({{mean1}}) and {{group2}} ({{mean2}}) ({{p:p}}). Not finding a difference is not proof that there is none.",
+      "unless": "significant"
+    }
+  ],
+  "results": [
+    {
+      "text": "{{group1}} (mean {{mean1}}, SD {{sd1}}, n = {{n1}}) versus {{group2}} (mean {{mean2}}, SD {{sd2}}, n = {{n2}}): mean difference {{diff}} ({{conf}}% CI {{ci_low}} to {{ci_high}}), t({{df:1}}) = {{t:2}}, {{p:p}}, d = {{d:2}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Two independent groups were compared with a two-sided unpaired t-test."
+    }
+  ]
+}

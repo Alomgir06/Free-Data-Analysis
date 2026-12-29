@@ -1,0 +1,70 @@
+{
+  "id": "b11_paired_t",
+  "number": 11,
+  "name": "Paired t-test",
+  "group": "B",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "The same subjects measured twice.",
+  "shape": "One row per subject, with the two measurements in separate columns.",
+  "inputs": [
+    {
+      "key": "first",
+      "label": "First measurement",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "second",
+      "label": "Second measurement",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Paired values"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "sleep_wide",
+    "params": {
+      "first": "drug1",
+      "second": "drug2"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The average change between {{name1}} and {{name2}} is {{diff}} ({{p:p}}).",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show a clear change between {{name1}} and {{name2}} ({{p:p}}). Not finding a difference is not proof that there is none.",
+      "unless": "significant"
+    }
+  ],
+  "results": [
+    {
+      "text": "The mean paired difference ({{name1}} minus {{name2}}) was {{diff}} ({{conf}}% CI {{ci_low}} to {{ci_high}}), t({{df}}) = {{t:2}}, {{p:p}}, dz = {{dz:2}}, n = {{n}} pairs."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Paired measurements were compared with a two-sided paired t-test."
+    }
+  ]
+}

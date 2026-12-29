@@ -1,0 +1,110 @@
+{
+  "id": "b22_posthoc",
+  "number": 22,
+  "name": "Post-hoc tests",
+  "group": "B",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "After ANOVA, to find which groups differ.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "value",
+      "label": "Numeric column",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "group",
+      "label": "Group column",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "method",
+      "label": "Method",
+      "type": "select",
+      "default": "tukey",
+      "options": [
+        {
+          "value": "tukey",
+          "label": "Tukey: all pairs, equal variances"
+        },
+        {
+          "value": "games_howell",
+          "label": "Games-Howell: all pairs, unequal variances"
+        },
+        {
+          "value": "dunnett",
+          "label": "Dunnett: each group against a control"
+        },
+        {
+          "value": "holm",
+          "label": "Holm-adjusted t-tests: all pairs"
+        }
+      ]
+    },
+    {
+      "key": "control",
+      "label": "Control group name",
+      "type": "text",
+      "default": "",
+      "showIf": {
+        "key": "method",
+        "values": [
+          "dunnett"
+        ]
+      }
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Differences with confidence intervals"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "plants",
+    "params": {
+      "value": "weight",
+      "group": "group",
+      "method": "tukey"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "{{n_sig}} of {{n_pairs}} comparisons are significant at the {{alpha}} level after adjustment.",
+      "if": "any"
+    },
+    {
+      "text": "None of the {{n_pairs}} comparisons is significant at the {{alpha}} level after adjustment.",
+      "unless": "any"
+    },
+    {
+      "text": "The smallest adjusted p-value is for {{smallest}} ({{p_min:p}})."
+    }
+  ],
+  "results": [
+    {
+      "text": "{{n_sig}} of {{n_pairs}} comparisons were significant after adjustment; the smallest adjusted p-value was for {{smallest}}, {{p_min:p}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Pairwise comparisons were made with the following method: {{method}}."
+    }
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "id": "b15_two_way_anova",
+  "number": 15,
+  "name": "Two-way ANOVA",
+  "group": "B",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Two factors studied together, including their interaction.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "value",
+      "label": "Numeric column",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "factor1",
+      "label": "First factor",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "factor2",
+      "label": "Second factor",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "ss_type",
+      "label": "Sums of squares",
+      "type": "select",
+      "default": "3",
+      "options": [
+        {
+          "value": "3",
+          "label": "Type III"
+        },
+        {
+          "value": "2",
+          "label": "Type II"
+        }
+      ]
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Interaction plot"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "tooth",
+    "params": {
+      "value": "len",
+      "factor1": "supp",
+      "factor2": "dose",
+      "ss_type": "3"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The effect of {{name_a}} depends on {{name_b}} (interaction {{p_ab:p}}). Interpret the factors together, using the interaction plot, rather than one at a time.",
+      "if": "sig_ab"
+    },
+    {
+      "text": "No clear interaction was detected ({{p_ab:p}}), so each factor can be read on its own.",
+      "unless": "sig_ab"
+    },
+    {
+      "text": "Main effects: {{name_a}} {{p_a:p}}; {{name_b}} {{p_b:p}}."
+    }
+  ],
+  "results": [
+    {
+      "text": "{{name_a}}: F({{df_a}}, {{df_error}}) = {{F_a:2}}, {{p_a:p}}; {{name_b}}: F({{df_b}}, {{df_error}}) = {{F_b:2}}, {{p_b:p}}; interaction: F({{df_ab}}, {{df_error}}) = {{F_ab:2}}, {{p_ab:p}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "The effects of {{name_a}}, {{name_b}} and their interaction were tested with a two-way analysis of variance."
+    }
+  ]
+}

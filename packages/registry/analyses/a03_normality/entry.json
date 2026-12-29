@@ -1,0 +1,71 @@
+{
+  "id": "a03_normality",
+  "number": 3,
+  "name": "Normality test (Shapiro-Wilk, Q-Q plot)",
+  "group": "A",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Before a t-test, ANOVA or Pearson correlation.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "value",
+      "label": "Numeric column",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "group",
+      "label": "Test within each group",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Normal Q-Q plots"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "plants",
+    "params": {
+      "value": "weight",
+      "group": "group"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "At least one set of values departs from a normal distribution ({{worst}}: W = {{W:3}}, {{p:p}}). Check the Q-Q plot before choosing a test.",
+      "if": "significant"
+    },
+    {
+      "text": "No clear departure from normality was detected (lowest result, {{worst}}: W = {{W:3}}, {{p:p}}). This does not prove the data are normal.",
+      "unless": "significant"
+    }
+  ],
+  "results": [
+    {
+      "text": "The smallest Shapiro-Wilk result was W = {{W:3}}, {{p:p}} ({{worst}})."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Normality was assessed with the Shapiro-Wilk test and by inspecting normal Q-Q plots."
+    }
+  ]
+}

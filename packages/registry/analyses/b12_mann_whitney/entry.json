@@ -1,0 +1,70 @@
+{
+  "id": "b12_mann_whitney",
+  "number": 12,
+  "name": "Mann-Whitney U test",
+  "group": "B",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Two independent groups when a t-test is not suitable.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "value",
+      "label": "Numeric column",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "group",
+      "label": "Group column (2 groups)",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Box plot by group"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "distinct",
+    "params": {
+      "value": "y",
+      "group": "g"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "Values tend to differ between {{group1}} (median {{median1}}) and {{group2}} (median {{median2}}) ({{p:p}}).",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show a clear difference between {{group1}} (median {{median1}}) and {{group2}} (median {{median2}}) ({{p:p}}). Not finding a difference is not proof that there is none.",
+      "unless": "significant"
+    }
+  ],
+  "results": [
+    {
+      "text": "{{group1}} (median {{median1}}, n = {{n1}}) versus {{group2}} (median {{median2}}, n = {{n2}}): U = {{U:1}}, {{p:p}}, rank-biserial r = {{rank_biserial:2}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Two independent groups were compared with a two-sided Mann-Whitney U test."
+    }
+  ]
+}

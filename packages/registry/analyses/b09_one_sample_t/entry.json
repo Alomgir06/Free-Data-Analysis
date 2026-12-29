@@ -1,0 +1,70 @@
+{
+  "id": "b09_one_sample_t",
+  "number": 9,
+  "name": "One-sample t-test",
+  "group": "B",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Comparing one mean with a known value.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "value",
+      "label": "Numeric column",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "mu",
+      "label": "Reference value",
+      "type": "number",
+      "default": 0
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Mean with individual values"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "mtcars",
+    "params": {
+      "value": "mpg",
+      "mu": 18
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The mean ({{mean}}) differs from {{mu}} by {{diff}} ({{p:p}}).",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show a clear difference between the mean ({{mean}}) and {{mu}} ({{p:p}}). Not finding a difference is not proof that there is none.",
+      "unless": "significant"
+    }
+  ],
+  "results": [
+    {
+      "text": "The mean was {{mean}} (SD {{sd}}, {{conf}}% CI {{ci_low}} to {{ci_high}}), compared with a reference of {{mu}}, t({{df}}) = {{t:2}}, {{p:p}}, d = {{d:2}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "The mean was compared with {{mu}} using a two-sided one-sample t-test."
+    }
+  ]
+}

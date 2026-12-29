@@ -1,0 +1,149 @@
+{
+  "id": "a08_power",
+  "number": 8,
+  "name": "Sample size and power",
+  "group": "A",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Planning a study, before collecting data.",
+  "shape": "No data needed.",
+  "inputs": [
+    {
+      "key": "design",
+      "label": "Planned test",
+      "type": "select",
+      "default": "t2",
+      "options": [
+        {
+          "value": "t2",
+          "label": "Two-sample t-test"
+        },
+        {
+          "value": "t1",
+          "label": "Paired or one-sample t-test"
+        },
+        {
+          "value": "anova",
+          "label": "One-way ANOVA"
+        },
+        {
+          "value": "r",
+          "label": "Pearson correlation"
+        },
+        {
+          "value": "prop",
+          "label": "Two proportions"
+        }
+      ]
+    },
+    {
+      "key": "effect",
+      "label": "Effect size (Cohen's d, Cohen's f, or r)",
+      "type": "number",
+      "default": 0.5,
+      "showIf": {
+        "key": "design",
+        "values": [
+          "t2",
+          "t1",
+          "anova",
+          "r"
+        ]
+      }
+    },
+    {
+      "key": "k",
+      "label": "Number of groups",
+      "type": "number",
+      "default": 3,
+      "min": 2,
+      "showIf": {
+        "key": "design",
+        "values": [
+          "anova"
+        ]
+      }
+    },
+    {
+      "key": "p1",
+      "label": "Proportion in group 1",
+      "type": "number",
+      "default": 0.5,
+      "showIf": {
+        "key": "design",
+        "values": [
+          "prop"
+        ]
+      }
+    },
+    {
+      "key": "p2",
+      "label": "Proportion in group 2",
+      "type": "number",
+      "default": 0.3,
+      "showIf": {
+        "key": "design",
+        "values": [
+          "prop"
+        ]
+      }
+    },
+    {
+      "key": "power",
+      "label": "Target power",
+      "type": "number",
+      "default": 0.8
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": false,
+  "figures": [
+    "Power curve"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": null,
+    "params": {
+      "design": "t2",
+      "effect": 0.5,
+      "power": 0.8,
+      "alpha": 0.05
+    }
+  },
+  "interpretation": [
+    {
+      "text": "You need at least {{n}} per group ({{total}} in total) to reach {{target}} power for a {{design}}.",
+      "if": "grouped"
+    },
+    {
+      "text": "You need at least {{n}} (pairs or subjects) to reach {{target}} power for a {{design}}.",
+      "unless": "grouped"
+    },
+    {
+      "text": "The answer depends heavily on the effect size you entered. Take it from earlier studies or the smallest effect that matters, and allow for dropouts."
+    }
+  ],
+  "results": [
+    {
+      "text": "The required total sample size was {{total}}, giving a power of {{achieved:3}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Sample size was calculated a priori for a {{design}} with a two-sided alpha of {{alpha}} and a target power of {{target}}."
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "id": "b13_wilcoxon",
+  "number": 13,
+  "name": "Wilcoxon signed-rank test",
+  "group": "B",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Paired measurements when a paired t-test is not suitable.",
+  "shape": "One row per subject, with the two measurements in separate columns.",
+  "inputs": [
+    {
+      "key": "first",
+      "label": "First measurement",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "second",
+      "label": "Second measurement",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Paired values"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "depression",
+    "params": {
+      "first": "a",
+      "second": "b"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The paired values differ (median difference {{median_diff}}, {{p:p}}).",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show a clear paired difference (median difference {{median_diff}}, {{p:p}}). Not finding a difference is not proof that there is none.",
+      "unless": "significant"
+    }
+  ],
+  "results": [
+    {
+      "text": "{{name1}} (median {{median1}}) versus {{name2}} (median {{median2}}): V = {{V:1}}, {{p:p}}, rank-biserial r = {{rank_biserial:2}}, n = {{n}} pairs."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Paired measurements were compared with a two-sided Wilcoxon signed-rank test."
+    }
+  ]
+}

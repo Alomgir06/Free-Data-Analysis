@@ -1,0 +1,76 @@
+{
+  "id": "b19_manova",
+  "number": 19,
+  "name": "MANOVA",
+  "group": "B",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Comparing groups on several related outcomes at once.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "group",
+      "label": "Group column",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "values",
+      "label": "Outcome columns",
+      "type": "columns",
+      "kind": "numeric",
+      "min": 2
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Group profile across outcomes"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "iris",
+    "params": {
+      "group": "Species",
+      "values": [
+        "Sepal.Length",
+        "Sepal.Width",
+        "Petal.Length",
+        "Petal.Width"
+      ]
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The groups differ on the combination of {{q}} outcomes ({{p:p}}). The follow-up ANOVAs show which outcomes contribute.",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show a clear difference between groups on the combined outcomes ({{p:p}}). Not finding a difference is not proof that there is none.",
+      "unless": "significant"
+    }
+  ],
+  "results": [
+    {
+      "text": "Pillai's trace = {{pillai:3}}, F({{df1}}, {{df2}}) = {{F:2}}, {{p:p}}, n = {{n}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "The {{q}} outcomes were compared between groups by one-way multivariate analysis of variance (Pillai's trace), followed by Holm-adjusted univariate ANOVAs."
+    }
+  ]
+}

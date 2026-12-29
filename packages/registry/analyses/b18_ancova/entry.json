@@ -1,0 +1,85 @@
+{
+  "id": "b18_ancova",
+  "number": 18,
+  "name": "ANCOVA",
+  "group": "B",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Comparing groups while adjusting for a numeric covariate.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "value",
+      "label": "Outcome",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "group",
+      "label": "Group column",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "covariate",
+      "label": "Covariate",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Fitted lines by group"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "iris",
+    "params": {
+      "value": "Sepal.Length",
+      "group": "Species",
+      "covariate": "Petal.Length"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "After adjusting for {{covariate}}, the group means differ ({{p_group:p}}).",
+      "if": "significant"
+    },
+    {
+      "text": "After adjusting for {{covariate}}, the data do not show a clear difference between groups ({{p_group:p}}). Not finding a difference is not proof that there is none.",
+      "unless": "significant"
+    },
+    {
+      "text": "However, the slopes differ between groups ({{slopes_p:p}}), so the adjusted comparison should not be relied on.",
+      "if": "slopes_differ"
+    },
+    {
+      "text": "The equal-slopes check found no clear problem ({{slopes_p:p}}).",
+      "unless": "slopes_differ"
+    }
+  ],
+  "results": [
+    {
+      "text": "{{group}}: F({{df_group}}, {{df_error}}) = {{F_group:2}}, {{p_group:p}}, partial eta squared = {{eta_group:3}}; {{covariate}}: F({{df_cov}}, {{df_error}}) = {{F_cov:2}}, {{p_cov:p}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "{{value}} was compared between levels of {{group}} by analysis of covariance, with {{covariate}} as covariate. Homogeneity of regression slopes was checked."
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+# Free Data Analysis
+
+Statistics for research data, in the browser, without a login. Working name: Pvalio.
+
+- `packages/registry/analyses/<id>/`: one folder per analysis (`entry.json` and `run.py`)
+- `packages/engine-py/`: shared Python and the browser worker
+- `apps/web/`: the Next.js site and admin area
+- `validation/`: datasets, reference values from R, and the comparison
+- `supabase/migrations/`: database schema
+- `docs/PLAN.md`: layout, schema and build order
+
+## Run locally
+
+    cd apps/web
+    npm install
+    npm run dev
+
+The analyses work without any keys. Visitor counts and the admin area need the
+variables in `.env.example`, placed in `apps/web/.env.local`.
+
+## Check the numbers
+
+    node scripts/pyodide-node.mjs validation/compare.py
+
+To recompute the R values: `npm install` in `validation`, then `npm run reference`.
+
+Copyright (c) 2026 Alomgir Hossain. All rights reserved.

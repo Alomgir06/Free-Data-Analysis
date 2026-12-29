@@ -1,0 +1,62 @@
+{
+  "id": "a02_frequency",
+  "number": 2,
+  "name": "Frequency table and cross-tabulation",
+  "group": "A",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Counting categories, alone or against a second category.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "row",
+      "label": "Category column",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "column",
+      "label": "Second category (optional)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Bar chart of counts"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "hair",
+    "params": {
+      "row": "Hair",
+      "column": "Eye"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "Of {{n}} rows, the most common value of {{row}} is {{top}} ({{top_n}} rows, {{top_pct:1}}%)."
+    },
+    {
+      "text": "The table splits these counts by {{column}}. To test whether the two are related, run a chi-square test.",
+      "if": "crossed"
+    }
+  ],
+  "results": [
+    {
+      "text": "The most frequent category of {{row}} was {{top}} ({{top_n}} of {{n}}, {{top_pct:1}}%)."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Categorical variables were summarised as counts and percentages."
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "id": "a01_descriptives",
+  "number": 1,
+  "name": "Descriptive statistics",
+  "group": "A",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "The first step for any numeric data.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "values",
+      "label": "Numeric columns",
+      "type": "columns",
+      "kind": "numeric"
+    },
+    {
+      "key": "group",
+      "label": "Split by group",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Histogram of each variable"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "plants",
+    "params": {
+      "values": [
+        "weight"
+      ],
+      "group": "group"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "{{name}} has {{n}} values with a mean of {{mean}} and a standard deviation of {{sd}}. The middle half of the values lies between {{q1}} and {{q3}}."
+    },
+    {
+      "text": "The table lists every selected variable."
+    }
+  ],
+  "results": [
+    {
+      "text": "{{name}}: mean {{mean}} (SD {{sd}}, {{conf}}% CI {{ci_low}} to {{ci_high}}), median {{median}} (IQR {{q1}} to {{q3}}), n = {{n}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Data were summarised as mean, standard deviation, standard error, median and interquartile range, with {{conf}}% confidence intervals for the mean based on the t distribution."
+    }
+  ]
+}

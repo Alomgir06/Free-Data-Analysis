@@ -1,0 +1,69 @@
+{
+  "id": "b21_friedman",
+  "number": 21,
+  "name": "Friedman and Nemenyi",
+  "group": "B",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Three or more repeated measurements when repeated-measures ANOVA is not suitable.",
+  "shape": "One row per subject, one column per measurement.",
+  "inputs": [
+    {
+      "key": "measures",
+      "label": "Repeated measurements",
+      "type": "columns",
+      "kind": "numeric",
+      "min": 3
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Repeated measurements"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "chick",
+    "params": {
+      "measures": [
+        "day0",
+        "day4",
+        "day8",
+        "day12"
+      ]
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The measurements tend to differ ({{p:p}}). {{n_sig}} of {{n_pairs}} pairwise comparisons are significant.",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show a clear difference among the {{k}} measurements ({{p:p}}), so the pairwise comparisons should not be interpreted. Not finding a difference is not proof that there is none.",
+      "unless": "significant"
+    }
+  ],
+  "results": [
+    {
+      "text": "Chi-square({{df}}) = {{chi2:2}}, {{p:p}}, Kendall's W = {{W:3}}, n = {{n}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Repeated measurements were compared with the Friedman test followed by Nemenyi's test."
+    }
+  ]
+}

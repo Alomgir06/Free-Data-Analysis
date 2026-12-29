@@ -1,18 +1,25 @@
 {
-  "name": "web",
+  "name": "pvalio-web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "engine": "node ../../scripts/build-engine.mjs",
+    "predev": "npm run engine",
+    "prebuild": "npm run engine",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
     "next": "16.5.3",
-    "pyodide": "^314.0.8",
+    "postgres": "^4.4.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@types/node": "^20",
@@ -20,6 +27,7 @@
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
+    "pyodide": "^314.0.8",
     "typescript": "^5"
   }
 }

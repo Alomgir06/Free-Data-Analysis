@@ -1,0 +1,105 @@
+{
+  "id": "b24_fisher_mcnemar",
+  "number": 24,
+  "name": "Fisher's exact and McNemar tests",
+  "group": "B",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "2 x 2 tables with small counts, or paired yes/no data.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "row",
+      "label": "First category (2 values)",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "column",
+      "label": "Second category (2 values)",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "method",
+      "label": "Test",
+      "type": "select",
+      "default": "fisher",
+      "options": [
+        {
+          "value": "fisher",
+          "label": "Fisher's exact (independent)"
+        },
+        {
+          "value": "mcnemar",
+          "label": "McNemar (paired)"
+        }
+      ]
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "2 x 2 table"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "approval",
+    "params": {
+      "row": "before",
+      "column": "after",
+      "method": "mcnemar"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The result is statistically significant ({{p:p}}).",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show a clear effect ({{p:p}}). Not finding a difference is not proof that there is none.",
+      "unless": "significant"
+    },
+    {
+      "text": "{{discordant}} pairs changed category: {{b}} in one direction and {{c}} in the other.",
+      "if": "mcnemar"
+    },
+    {
+      "text": "The odds ratio is {{odds_ratio:2}} ({{conf}}% CI {{ci_low:2}} to {{ci_high:2}}).",
+      "unless": "mcnemar"
+    }
+  ],
+  "results": [
+    {
+      "text": "{{discordant}} discordant pairs ({{b}} versus {{c}}), exact {{p:p}}, N = {{n}} pairs.",
+      "if": "mcnemar"
+    },
+    {
+      "text": "Odds ratio {{odds_ratio:2}} ({{conf}}% CI {{ci_low:2}} to {{ci_high:2}}), {{p:p}}, N = {{n}}.",
+      "unless": "mcnemar"
+    }
+  ],
+  "methods": [
+    {
+      "text": "Paired proportions were compared with McNemar's test (exact binomial p-value).",
+      "if": "mcnemar"
+    },
+    {
+      "text": "The association between {{row}} and {{column}} was tested with a two-sided Fisher's exact test.",
+      "unless": "mcnemar"
+    }
+  ]
+}

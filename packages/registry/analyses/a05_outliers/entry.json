@@ -1,0 +1,66 @@
+{
+  "id": "a05_outliers",
+  "number": 5,
+  "name": "Outlier detection (IQR, Grubbs)",
+  "group": "A",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Finding values that need checking against the original record.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "value",
+      "label": "Numeric column",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Box plot with flagged points"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "uranium",
+    "params": {
+      "value": "u"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "{{n_iqr}} of {{n}} values lie outside the 1.5 x IQR fences ({{low_fence}} to {{high_fence}})."
+    },
+    {
+      "text": "Grubbs' test flags {{suspect}} in data row {{suspect_row}} as an outlier (G = {{G:3}}, {{p:p}}). Check that record; do not delete it only because it was flagged.",
+      "if": "significant"
+    },
+    {
+      "text": "Grubbs' test does not flag the most extreme value, {{suspect}} (G = {{G:3}}, {{p:p}}).",
+      "unless": "significant"
+    }
+  ],
+  "results": [
+    {
+      "text": "Grubbs' test for the most extreme value ({{suspect}}): G = {{G:3}}, {{p:p}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Potential outliers were identified with the 1.5 x IQR rule and a two-sided Grubbs' test."
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "id": "a06_missing",
+  "number": 6,
+  "name": "Missing-value analysis",
+  "group": "A",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Whenever a table has empty cells.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "values",
+      "label": "Columns (leave empty for all)",
+      "type": "columns",
+      "kind": "any",
+      "optional": true
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Map of missing cells"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "air",
+    "params": {}
+  },
+  "interpretation": [
+    {
+      "text": "{{missing}} of {{cells}} cells are empty ({{missing_pct:1}}%), and {{complete}} of {{rows}} rows are complete. The column with the most gaps is {{worst}} ({{worst_pct:1}}% missing).",
+      "if": "any"
+    },
+    {
+      "text": "There are no missing values in these columns.",
+      "unless": "any"
+    }
+  ],
+  "results": [
+    {
+      "text": "{{missing_pct:1}}% of values were missing; {{complete}} of {{rows}} cases ({{complete_pct:1}}%) were complete."
+    }
+  ],
+  "methods": [
+    {
+      "text": "The extent and pattern of missing data were tabulated before analysis."
+    }
+  ]
+}

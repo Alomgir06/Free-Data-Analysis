@@ -1,5 +1,5 @@
 """Compares every analysis with R. Relative tolerance 1e-6 unless listed below."""
-import json, math, sys, time, traceback
+import json, math, re, time, traceback
 import pandas as pd
 from rda import runner
 
@@ -31,6 +31,14 @@ for c, (aid, ds, params) in cases.items():
         bad += 1
         print("FAIL", c, traceback.format_exc(limit=-2)); continue
     took.append((round(time.time() - t, 1), c))
+    entry = json.load(open(f"{ROOT}/packages/registry/analyses/{aid}/entry.json", encoding="utf8"))
+    for part_ in ("interpretation", "results", "methods"):
+        for t_ in entry[part_]:
+            if ("if" in t_ and not res.flags[t_["if"]]) or ("unless" in t_ and res.flags[t_["unless"]]):
+                continue
+            for name in re.findall(r"{{(\w+)", t_["text"]):
+                if res.numbers.get(name) is None:
+                    bad += 1; print(f"FAIL {c}: the {part_} text uses '{name}', which has no value")
     if c not in want:
         bad += 1; print("FAIL", c, "no reference values"); continue
     for k, v in want[c]:

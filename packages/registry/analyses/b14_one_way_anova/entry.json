@@ -1,0 +1,87 @@
+{
+  "id": "b14_one_way_anova",
+  "number": 14,
+  "name": "One-way ANOVA (classic, Welch)",
+  "group": "B",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Comparing the means of three or more groups.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "value",
+      "label": "Numeric column",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "group",
+      "label": "Group column",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "variant",
+      "label": "Version",
+      "type": "select",
+      "default": "classic",
+      "options": [
+        {
+          "value": "classic",
+          "label": "Classic (equal variances assumed)"
+        },
+        {
+          "value": "welch",
+          "label": "Welch (unequal variances allowed)"
+        }
+      ]
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Group means with individual values"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "plants",
+    "params": {
+      "value": "weight",
+      "group": "group",
+      "variant": "classic"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "At least one of the {{k}} group means differs from the others ({{p:p}}). ANOVA does not say which; run a post-hoc test to find out.",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show a clear difference among the {{k}} group means ({{p:p}}). Not finding a difference is not proof that there is none.",
+      "unless": "significant"
+    }
+  ],
+  "results": [
+    {
+      "text": "F({{df1}}, {{df2:1}}) = {{F:2}}, {{p:p}}, eta squared = {{eta2:3}}, n = {{n}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Group means were compared with a one-way analysis of variance."
+    }
+  ]
+}

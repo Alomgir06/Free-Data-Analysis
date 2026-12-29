@@ -1,0 +1,95 @@
+{
+  "id": "a07_transform",
+  "number": 7,
+  "name": "Transformation and normalisation",
+  "group": "A",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Skewed data, or variables on different scales.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "value",
+      "label": "Numeric column",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "method",
+      "label": "Transformation",
+      "type": "select",
+      "default": "log10",
+      "options": [
+        {
+          "value": "log10",
+          "label": "Log10"
+        },
+        {
+          "value": "ln",
+          "label": "Natural log"
+        },
+        {
+          "value": "sqrt",
+          "label": "Square root"
+        },
+        {
+          "value": "zscore",
+          "label": "Z-score"
+        },
+        {
+          "value": "minmax",
+          "label": "Min-max (0 to 1)"
+        },
+        {
+          "value": "boxcox",
+          "label": "Box-Cox"
+        }
+      ]
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Histograms before and after"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "mtcars",
+    "params": {
+      "value": "hp",
+      "method": "log10"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "Skewness changed from {{skew_before:2}} to {{skew_after:2}}.",
+      "unless": "linear"
+    },
+    {
+      "text": "This rescales the values without changing the shape of their distribution.",
+      "if": "linear"
+    },
+    {
+      "text": "The estimated Box-Cox lambda is {{lam:3}}.",
+      "if": "boxcox"
+    },
+    {
+      "text": "Choose a transformation for its fit to the data, not for the p-value it gives later, and report it."
+    }
+  ],
+  "results": [
+    {
+      "text": "After the {{method}} transformation, skewness of {{value}} was {{skew_after:2}} (before: {{skew_before:2}})."
+    }
+  ],
+  "methods": [
+    {
+      "text": "{{value}} was transformed before analysis ({{method}})."
+    }
+  ]
+}

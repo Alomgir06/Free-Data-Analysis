@@ -1,0 +1,81 @@
+{
+  "id": "b23_chi_square",
+  "number": 23,
+  "name": "Chi-square test",
+  "group": "B",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Testing whether two categorical variables are related.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "row",
+      "label": "First category",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "column",
+      "label": "Second category",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "yates",
+      "label": "Yates' continuity correction (2 x 2 only)",
+      "type": "checkbox",
+      "default": false
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Stacked percentages"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "hair",
+    "params": {
+      "row": "Hair",
+      "column": "Eye",
+      "yates": false
+    }
+  },
+  "interpretation": [
+    {
+      "text": "{{row}} and {{column}} are associated ({{p:p}}).",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show a clear association between {{row}} and {{column}} ({{p:p}}). Not finding a difference is not proof that there is none.",
+      "unless": "significant"
+    },
+    {
+      "text": "Some expected counts are too small for this test to be reliable (lowest {{min_expected:1}}).",
+      "if": "sparse"
+    }
+  ],
+  "results": [
+    {
+      "text": "Chi-square({{df}}, N = {{n}}) = {{chi2:2}}, {{p:p}}, Cramer's V = {{cramers_v:2}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "The association between {{row}} and {{column}} was tested with Pearson's chi-square test."
+    }
+  ]
+}

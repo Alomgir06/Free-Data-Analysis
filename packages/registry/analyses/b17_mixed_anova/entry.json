@@ -1,0 +1,79 @@
+{
+  "id": "b17_mixed_anova",
+  "number": 17,
+  "name": "Mixed ANOVA",
+  "group": "B",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Groups of subjects, each measured repeatedly.",
+  "shape": "One row per subject: a group column and one column per measurement.",
+  "inputs": [
+    {
+      "key": "group",
+      "label": "Group column",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "measures",
+      "label": "Repeated measurements, in order",
+      "type": "columns",
+      "kind": "numeric",
+      "min": 2
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Mean profile of each group"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "chick",
+    "params": {
+      "group": "Diet",
+      "measures": [
+        "day0",
+        "day4",
+        "day8",
+        "day12"
+      ]
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The change over time differs between the groups (interaction {{p_interaction:p}}).",
+      "if": "sig_interaction"
+    },
+    {
+      "text": "No clear difference between groups in the change over time was detected (interaction {{p_interaction:p}}).",
+      "unless": "sig_interaction"
+    },
+    {
+      "text": "Overall effects: {{group}} {{p_between:p}}; time {{p_within:p}}."
+    }
+  ],
+  "results": [
+    {
+      "text": "{{group}}: F({{df1_between}}, {{df2_between}}) = {{F_between:2}}, {{p_between:p}}; time: F({{df1_within:2}}, {{df2_within:2}}) = {{F_within:2}}, {{p_within:p}}; interaction: F({{df1_interaction:2}}, {{df2_interaction:2}}) = {{F_interaction:2}}, {{p_interaction:p}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Data were analysed with a mixed analysis of variance, with {{group}} between subjects and time within subjects, using Greenhouse-Geisser correction."
+    }
+  ]
+}

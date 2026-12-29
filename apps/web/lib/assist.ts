@@ -13,7 +13,7 @@ export async function askWhich(question: string, columns: Column[], hide: boolea
   if (!r.ok) return r;
   const names = (s: string) => s.replace(/\[\[c(\d+)\]\]/g, (_, n) => columns[Number(n) - 1]?.name ?? "that column");
   const params = (i: { key: string; columns: number[] }[]): Params => Object.fromEntries(i.map((x) => [x.key, x.columns.map((n) => columns[n].name)]));
-  return { text: names(r.reply), picks: r.picks.map((p) => ({ id: p.id, why: names(p.why), params: params(p.inputs) })) };
+  return { text: names(r.reply) || "These analyses fit your question.", picks: r.picks.map((p) => ({ id: p.id, why: names(p.why), params: params(p.inputs) })) };
 }
 export const askResult = (question: string, analysis: string, o: Outcome) => post<{ ok: true; text: string }>({ task: "explain", question, analysis, flags: o.flags });
 export const REASONS: Record<string, string> = {

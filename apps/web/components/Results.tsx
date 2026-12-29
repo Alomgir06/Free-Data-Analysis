@@ -4,6 +4,7 @@ import { call } from "@/lib/engine";
 import { save } from "@/lib/save";
 import { methods, render } from "@/lib/text";
 import type { Entry, Outcome, Params } from "@/lib/types";
+import AskResult from "./AskResult";
 import DataTable from "./DataTable";
 import Figure from "./Figure";
 
@@ -22,6 +23,7 @@ export default function Results({ entry, params, outcome: o, style, restyle, bus
       <div className="row between"><h2>{o.test}</h2><div className="row"><button onClick={async () => save(await call<Uint8Array<ArrayBuffer>>("excel", { tables, details: true, renamed: JSON.stringify(tables) !== JSON.stringify(o.tables) }), `${entry.id}.xlsx`)}>All tables (Excel)</button><button onClick={async () => save(await call<Uint8Array<ArrayBuffer>>("code"), `${entry.id}_code.zip`)}>Code and data</button></div></div>
       <p className="lead">{render(entry.interpretation, o)}</p>
       {o.notes.map((n) => <p key={n} className="note">{n}</p>)}
+      <AskResult entry={entry} outcome={o} />
       {tables.map((t, i) => <DataTable key={i} t={t} name={`${entry.id}_table${i + 1}`} set={(n) => setTables(tables.map((q, k) => (k === i ? n : q)))} />)}
       <div className="row between"><h3>Figures</h3><label className="field inline"><span>Style</span><select value={style} disabled={busy} onChange={(e) => restyle(e.target.value)}><option value="journal">Journal</option><option value="prism">Prism-like</option></select></label></div>
       <div className="figures">{o.figures.map((f, i) => <Figure key={f.id} index={i} fig={f} id={entry.id} />)}</div>

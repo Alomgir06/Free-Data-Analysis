@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { stats, type Row } from "@/lib/stats";
 import { byId } from "@/lib/registry";
+import { RememberOwner } from "@/components/AdminLink";
 import { isAdmin } from "@/lib/supabase";
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -15,7 +16,7 @@ export default async function Page() {
   const { day, week, month, countries, refs, popular, fails, tot, spend, funnel } = await stats(db!);
   return (
     <>
-      <h1>Admin</h1><p className="muted">Counts and file sizes only. Uploaded data is never stored or shown. Totals cover the last 30 days.</p>
+      <RememberOwner /><h1>Admin</h1><p className="muted">Counts and file sizes only. Uploaded data is never stored or shown. Totals cover the last 30 days.</p>
       <div className="stats">{[["Runs", tot.runs], ["Failed", tot.failed], ["Free", tot.free], ["Paid", tot.paid]].map(([k, v]) => <div key={k}><b>{v}</b>{k}</div>)}</div>
       <T title="Visits by day" rows={day} heads={["Day", "Views", "Visitors"]} />
       <T title="Visits by week" rows={week} heads={["Week starting", "Views", "Visitors"]} />

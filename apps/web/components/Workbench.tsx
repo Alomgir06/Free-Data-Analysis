@@ -5,10 +5,13 @@ import { ENTRIES, PLANNED } from "@/lib/registry";
 import { GROUPS } from "@/lib/site";
 import { call, watchProgress } from "@/lib/engine";
 import type { Entry, Failure, Outcome, Params, Planned, View } from "@/lib/types";
+import { safeParams } from "@/lib/suggest";
 import DataCheck from "./DataCheck";
+import Helper from "./Helper";
 import ParamForm, { defaults } from "./ParamForm";
 import Results from "./Results";
 
+const NONE: View["columns"] = [];
 const LIMIT = 25 * 1024 * 1024;
 type Loaded = { name: string; size: number; demo: boolean; raw: View; view: View };
 
@@ -24,6 +27,7 @@ export default function Workbench() {
   const [busy, setBusy] = useState("");
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const setup = useRef<HTMLElement>(null);
   const results = useRef<HTMLDivElement>(null);
   useEffect(() => { watchProgress(setBusy); }, []);
   useEffect(() => { if (out) results.current?.scrollIntoView({ behavior: "smooth", block: "start" }); }, [out]);
@@ -63,6 +67,11 @@ export default function Workbench() {
   function pick(e: Entry) {
     setEntry(e); setPlan(null); setError(""); setOut(null);
     setParams(defaults(e, file?.view));
+  }
+  function choose(e: Entry, p: Params) {
+    pick(e);
+    setParams({ ...defaults(e, file?.view), ...safeParams(e, p, file?.view.columns ?? []) });
+    setTimeout(() => setup.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   }
   async function execute(e: Entry, p: Params, look: string, demo: boolean, size: number, keep = false) {
     const t = performance.now();
@@ -126,8 +135,9 @@ export default function Workbench() {
             setFile({ ...file, view: r }); setOut(null);
           })} />}
         </section>
+        <Helper columns={file?.view.columns ?? NONE} choose={choose} />
         {entry ? (
-          <section className="panel">
+          <section className="panel" ref={setup}>
             <h2>{entry.name}</h2>
             <p className="muted">{entry.when} {entry.shape}</p>
             {ready && <ParamForm entry={entry} columns={file?.view.columns ?? []} params={params} set={(p) => setParams(p)} />}

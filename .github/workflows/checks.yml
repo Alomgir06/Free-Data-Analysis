@@ -13,6 +13,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx eslint .
+      - run: node --test ../../validation/assist.test.mts
   compare-with-r:
     runs-on: ubuntu-latest
     strategy: { matrix: { part: [1/2, 2/2] } }

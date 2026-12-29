@@ -9,6 +9,7 @@ import { safeParams } from "@/lib/suggest";
 import type { Lang } from "@/lib/easy";
 import DataCheck from "./DataCheck";
 import Easy, { type Told } from "./Easy";
+import Tour, { TourButton } from "./Tour";
 import Example from "./Example";
 import Helper from "./Helper";
 import ParamForm, { defaults } from "./ParamForm";
@@ -32,6 +33,7 @@ export default function Workbench() {
   const [busy, setBusy] = useState("");
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
+  const tour = useRef<HTMLVideoElement>(null);
   const setup = useRef<HTMLElement>(null);
   const results = useRef<HTMLDivElement>(null);
   useEffect(() => { watchProgress(setBusy); }, []);
@@ -144,8 +146,8 @@ export default function Workbench() {
       </aside>}
       <div className="work">
         {!file && (mode === "easy" && lang === "bn"
-          ? <div className="intro" lang="bn"><h1>ফাইল দিন, প্রশ্ন বাছুন, ফল দেখুন</h1><p>আপনার ফাইল এই ব্রাউজারেই থাকে, কোথাও আপলোড হয় না। লগইন লাগে না।</p></div>
-          : <div className="intro"><h1>{mode === "easy" ? "Add your file, pick a question, see the answer" : "Statistics for your research data, free and without a login"}</h1><p>Your file stays in this browser. {mode === "easy" ? "It is free, and there is no login." : "Every result shows its steps, its versions and the code that produced it."}</p></div>)}
+          ? <div className="intro" lang="bn"><h1>ফাইল দিন, প্রশ্ন বাছুন, ফল দেখুন</h1><p>আপনার ফাইল এই ব্রাউজারেই থাকে, কোথাও আপলোড হয় না। লগইন লাগে না।</p><TourButton lang="bn" video={tour} /></div>
+          : <div className="intro"><h1>{mode === "easy" ? "Add your file, pick a question, see the answer" : "Statistics for your research data, free and without a login"}</h1><p>Your file stays in this browser. {mode === "easy" ? "It is free, and there is no login." : "Every result shows its steps, its versions and the code that produced it."}</p>{mode === "easy" && <TourButton lang="en" video={tour} />}</div>)}
         <section className="panel">
           <div className={file ? "drop small" : "drop"} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const l = [...e.dataTransfer.files]; if (l.length && !busy) open(l); }}>
             <div>{file ? <><strong>{file.name}</strong><span className="muted"> {file.view.rows} rows, {file.view.columns.length} columns</span></> : <><strong>Drop a data file here</strong><p className="muted">CSV, TSV, Excel or GROMACS .xvg, up to 25 MB. The first row of a table should hold column names. For text analysis, Word (.docx) and .txt files also work. Several .xvg files or several documents can be opened together.</p></>}</div>
@@ -157,6 +159,7 @@ export default function Workbench() {
         </section>
         {mode === "easy" && <Easy key={file ? file.name + file.raw.rows + file.raw.columns.map((c) => c.name).join() : ""} view={file?.raw ?? null} lang={lang} busy={!!busy} guard={guard} clean={clean} sample={sample} other={() => change("all")} start={() => setOut(null)}
           run={(e, p, told) => execute(e, p, style, file?.demo ?? false, file?.size ?? 0, false, told)} last={out?.told ? out : null} />}
+        {mode === "easy" && !file && <Tour lang={lang} ref={tour} />}
         {mode === "all" && <Helper columns={file?.view.columns ?? NONE} choose={choose} />}
         {mode === "easy" ? null : entry ? (
           <section className="panel" ref={setup}>

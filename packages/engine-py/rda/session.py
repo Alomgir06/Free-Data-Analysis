@@ -3,7 +3,7 @@ import io
 import json
 import zipfile
 import pandas as pd
-from . import data, runner
+from . import data, runner, xvg
 from .result import AnalysisError, clean
 
 raw = table = None
@@ -46,6 +46,20 @@ def load(blob, name, sheet=0):
     return _guard(go)
 
 
+def load_many(blobs, names):
+    """Several .xvg files opened together become one table, matched on time."""
+    global raw, table, steps, source
+
+    def go():
+        global raw, table, steps, source
+        ns = list(names)
+        df = xvg.join([(n, data.read_table(bytes(b), n)) for b, n in zip(blobs, ns)])
+        raw, table, steps, source = df, df, [], ", ".join(ns)
+        last.clear()
+        return _view(df)
+    return _guard(go)
+
+
 def qc(actions_json):
     def go():
         global table, steps
@@ -62,19 +76,33 @@ def run(aid, params_json, packages_json, style):
     df = table if table is not None else pd.DataFrame()
     out = runner.run_json(path, df, params_json, packages_json, style, json.dumps(steps))
     last.clear()
-    last.update(aid=aid, params=json.loads(params_json), packages=json.loads(packages_json), style=style, df=df, out=json.loads(out))
+    last.update(aid=aid, params=json.loads(params_json), packages=json.loads(packages_json), style=style, df=df, out=json.loads(out), edits={})
+    if last["out"]["ok"]:
+        for f, e in zip(last["out"]["figures"], runner.describe_figures()):
+            f["edit"] = e
+    return json.dumps(last["out"])
+
+
+def edit_figure(i, state_json):
+    out = runner.edit_figure(i, state_json)
+    if json.loads(out)["ok"]:
+        last["edits"][str(i)] = json.loads(state_json)
     return out
 
 
-def excel():
+def excel(tables_json, renamed, details):
+    """The tables as shown, including names the user changed; numbers keep full precision."""
     b = io.BytesIO()
     o = last["out"]
     with pd.ExcelWriter(b, engine="openpyxl") as w:
-        for i, t in enumerate(o["tables"]):
-            name = "".join(c for c in t["title"] if c not in "[]:*?/\\")[:27]
-            pd.DataFrame(t["rows"], columns=t["columns"]).to_excel(w, sheet_name=f"{i + 1} {name}", index=False)
-        info = [("Test", o["test"])] + [("Step", s) for s in o["steps"]] + [("Note", s) for s in o["notes"]] + [(k, v) for k, v in o["versions"].items()]
-        pd.DataFrame(info, columns=["Item", "Detail"]).to_excel(w, sheet_name="How it was done", index=False)
+        for i, t in enumerate(json.loads(tables_json)):
+            name = "".join(c for c in t["title"] if c not in "[]:*?/\\'")[:27]
+            pd.DataFrame(t["rows"], columns=t["columns"]).to_excel(w, sheet_name=f"{i + 1} {name}".strip(), index=False)
+        if details:
+            info = [("Test", o["test"])] + [("Step", s) for s in o["steps"]] + [("Note", s) for s in o["notes"]] + [(k, v) for k, v in o["versions"].items()]
+            if renamed:
+                info.append(("Note", "Names in the tables were changed by the user after the analysis. The numbers were not."))
+            pd.DataFrame(info, columns=["Item", "Detail"]).to_excel(w, sheet_name="How it was done", index=False)
     return b.getvalue()
 
 
@@ -82,13 +110,15 @@ MAIN = '''"""Reproduces the result. Needs Python {py} and: pip install -r requir
 Then: python reproduce.py"""
 import json
 import pandas as pd
-from rda import runner
+from rda import edit, runner
 
 conf = json.load(open("settings.json", encoding="utf8"))
 df = pd.read_csv("data.csv") if conf["has_data"] else pd.DataFrame()
 res = runner.run("analysis.py", df, conf["params"], conf["packages"], conf["style"], conf["steps"])
 print(json.dumps(res.payload(conf["packages"]), indent=2))
-for f in res.figures:
+for i, f in enumerate(res.figures):
+    if str(i) in conf["figure_edits"]:
+        edit.apply(f["fig"], conf["figure_edits"][str(i)])
     f["fig"].savefig(f["id"] + ".png", dpi=300)
 '''
 
@@ -105,7 +135,7 @@ def code():
         z.writestr("reproduce.py", MAIN.format(py=v["python"]))
         z.writestr("requirements.txt", "\n".join(f"{k}=={x}" for k, x in v.items() if k != "python") + "\n")
         has = len(last["df"].columns) > 0
-        z.writestr("settings.json", json.dumps({"params": last["params"], "packages": last["packages"], "style": last["style"], "steps": steps, "has_data": has}, indent=2))
+        z.writestr("settings.json", json.dumps({"params": last["params"], "packages": last["packages"], "style": last["style"], "steps": steps, "has_data": has, "figure_edits": last["edits"]}, indent=2))
         if has:
             z.writestr("data.csv", last["df"].to_csv(index=False))
     return b.getvalue()

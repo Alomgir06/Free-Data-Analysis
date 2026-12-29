@@ -19,7 +19,7 @@ export default function Workbench() {
   const [plan, setPlan] = useState<Planned | null>(null);
   const [params, setParams] = useState<Params>({});
   const [style, setStyle] = useState("journal");
-  const [out, setOut] = useState<{ entry: Entry; params: Params; outcome: Outcome } | null>(null);
+  const [out, setOut] = useState<{ entry: Entry; params: Params; outcome: Outcome; run: number } | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [query, setQuery] = useState("");
@@ -39,7 +39,20 @@ export default function Workbench() {
     setOut(null);
     return r;
   }
-  const open = (f: File) => guard("Reading your file", async () => {
+  const open = (list: File[]) => guard("Reading your file", async () => {
+    if (list.length > 1) {
+      if (!list.every((f) => /\.xvg$/i.test(f.name))) throw new Error("Only .xvg files can be opened together. Please choose one table at a time.");
+      const size = list.reduce((n, f) => n + f.size, 0);
+      if (size > LIMIT) throw new Error("These files are larger than 25 MB together. Please choose fewer or shorter files.");
+      const files = await Promise.all(list.map(async (f) => new Uint8Array(await f.arrayBuffer())));
+      const r = await call<({ ok: true } & View) | Failure>("loadMany", { files, names: list.map((f) => f.name) });
+      if (!r.ok) throw new Error(r.message);
+      setSheets(null); setOut(null);
+      setFile({ name: list.map((f) => f.name).join(", "), size, demo: false, raw: r, view: r });
+      if (entry) setParams(defaults(entry, r));
+      return;
+    }
+    const f = list[0];
     if (f.size > LIMIT) throw new Error("This file is larger than 25 MB. Please upload a smaller table.");
     const bytes = new Uint8Array(await f.arrayBuffer());
     const names = await call<string[]>("sheets", { bytes, name: f.name });
@@ -51,14 +64,16 @@ export default function Workbench() {
     setEntry(e); setPlan(null); setError(""); setOut(null);
     setParams(defaults(e, file?.view));
   }
-  async function execute(e: Entry, p: Params, look: string, demo: boolean, size: number) {
+  async function execute(e: Entry, p: Params, look: string, demo: boolean, size: number, keep = false) {
     const t = performance.now();
     const r = await call<Outcome | Failure>("run", { analysis: e.id, params: p, packages: e.packages, style: look });
     fetch("/api/track", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "run", analysis: e.id, ok: r.ok, code: r.ok ? null : r.code, ms: Math.round(performance.now() - t), bytes: size, demo }) }).catch(() => {});
     if (!r.ok) { setOut(null); throw new Error(r.message); }
-    setOut({ entry: e, params: p, outcome: r });
+    setOut((o) => ({ entry: e, params: p, outcome: r, run: keep && o ? o.run : (o?.run ?? 0) + 1 }));
   }
-  const run = (look = style) => entry && guard("Running the analysis", () => execute(entry, params, look, file?.demo ?? false, file?.size ?? 0));
+  const run = () => entry && guard("Running the analysis", () => execute(entry, params, style, file?.demo ?? false, file?.size ?? 0));
+  /** Same analysis in another figure style: the names and colours already edited are kept. */
+  const restyle = (look: string) => { setStyle(look); if (out) guard("Redrawing the figures", () => execute(out.entry, out.params, look, file?.demo ?? false, file?.size ?? 0, true)); };
   const demo = (e: Entry) => guard("Opening the example", async () => {
     setEntry(e);
     let size = 0;
@@ -99,10 +114,10 @@ export default function Workbench() {
       <div className="work">
         {!file && <div className="intro"><h1>Statistics for your research data, free and without a login</h1><p>Your file stays in this browser. Every result shows its steps, its versions and the code that produced it.</p></div>}
         <section className="panel">
-          <div className={file ? "drop small" : "drop"} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f && !busy) open(f); }}>
-            <div>{file ? <><strong>{file.name}</strong><span className="muted"> {file.view.rows} rows, {file.view.columns.length} columns</span></> : <><strong>Drop a data file here</strong><p className="muted">CSV, TSV or Excel, up to 25 MB. The first row should hold column names.</p></>}</div>
+          <div className={file ? "drop small" : "drop"} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const l = [...e.dataTransfer.files]; if (l.length && !busy) open(l); }}>
+            <div>{file ? <><strong>{file.name}</strong><span className="muted"> {file.view.rows} rows, {file.view.columns.length} columns</span></> : <><strong>Drop a data file here</strong><p className="muted">CSV, TSV, Excel or GROMACS .xvg, up to 25 MB. The first row of a table should hold column names. Several .xvg files can be opened together.</p></>}</div>
             <button className={file ? "" : "main"} disabled={!!busy} onClick={() => input.current?.click()}>{file ? "Open another file" : "Choose a file"}</button>
-            <input ref={input} type="file" hidden accept=".csv,.tsv,.txt,.xlsx,.xlsm,.xls" aria-label="Data file" onChange={(e) => { const f = e.target.files?.[0]; if (f) open(f); e.target.value = ""; }} />
+            <input ref={input} type="file" hidden multiple accept=".csv,.tsv,.txt,.xlsx,.xlsm,.xls,.xvg" aria-label="Data file" onChange={(e) => { const l = [...(e.target.files ?? [])]; if (l.length) open(l); e.target.value = ""; }} />
           </div>
           {sheets && <label className="field inline"><span>Sheet</span><select disabled={!!busy} onChange={(e) => { const i = Number(e.target.value); guard("Reading the sheet", async () => { const v = await load(sheets.bytes, sheets.name, false, i); if (entry) setParams(defaults(entry, v)); }); }}>{sheets.names.map((n, i) => <option key={n} value={i}>{n}</option>)}</select></label>}
           {file && <DataCheck key={file.name + file.raw.rows + file.raw.columns.map((c) => c.name).join()} raw={file.raw} view={file.view} busy={!!busy} apply={(actions) => guard("Applying your choices", async () => {
@@ -120,19 +135,20 @@ export default function Workbench() {
               {ready ? <button className="main" disabled={!!busy} onClick={() => run()}>Run analysis</button> : <p>Open a data file above to run this, or try the example.</p>}
               <button disabled={!!busy} onClick={() => demo(entry)}>Run with example data</button>
             </div>
+            {entry.demo.dataset && <p className="sample">Sample data, to see how to arrange yours: <a href={`/engine/demo/${entry.demo.dataset}.xlsx`} download={`sample_${entry.demo.dataset}.xlsx`}>Excel</a> <a href={`/engine/demo/${entry.demo.dataset}.csv`} download={`sample_${entry.demo.dataset}.csv`}>CSV</a></p>}
           </section>
         ) : plan ? (
           <section className="panel">
             <h2>{plan.name}</h2>
             <p><strong>Coming soon.</strong> This analysis is not available yet. Each one is released only after its results have been checked against established software.</p>
             <p className="muted">{plan.tier === "free" ? "It will be free and run in your browser." : <>It will be part of the <Link href="/upgrade">upgrade plan</Link> and run on our cloud servers.{(plan.group === "MD" || plan.group === "G") && " Everyone will be able to try it on example data."}</>}</p>
-            {plan.group === "MD" && <p className="muted">Input: a finished trajectory (.xtc, .trr, .dcd, .nc) with its topology (.gro, .pdb, .prmtop, .psf, .tpr), or GROMACS .xvg files.</p>}
+            {plan.group === "MD" && <p className="muted">Input: a finished trajectory (.xtc, .trr, .dcd, .nc) with its topology (.gro, .pdb, .prmtop, .psf, .tpr). To draw RMSD, Rg or SASA values you already have, use the free graphs at the end of this list.</p>}
             {plan.group === "G" && <p className="muted">Input: a raw count matrix with genes in rows and samples in columns, plus a list of sample groups. Not FASTQ files.</p>}
           </section>
         ) : <p className="hint">Choose an analysis from the list to set it up, or to see it run on example data.</p>}
         <div role="status" className={busy ? "busy" : ""}>{busy}</div>
         {error && <p role="alert" className="error">{error}</p>}
-        <div ref={results}>{out && <Results {...out} style={style} busy={!!busy} restyle={(s) => { setStyle(s); run(s); }} />}</div>
+        <div ref={results}>{out && <Results key={out.run} entry={out.entry} params={out.params} outcome={out.outcome} style={style} busy={!!busy} restyle={restyle} />}</div>
       </div>
     </div>
   );

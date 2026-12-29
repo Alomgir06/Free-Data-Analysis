@@ -21,6 +21,7 @@ variables in `.env.example`, placed in `apps/web/.env.local`.
 ## Check the numbers
 
     node scripts/pyodide-node.mjs validation/compare.py
+    node scripts/pyodide-node.mjs validation/edits.py      # editing a figure never changes its data
 
 To recompute the R values: `npm install` in `validation`, then `npm run reference`.
 

@@ -3,7 +3,8 @@ export const metadata = { title: `Upgrade: ${SITE.name}` };
 const ROWS = [
   ["Analyses that run in your browser", "Unlimited", "Unlimited"],
   ["Cloud analyses, such as mixed models and SEM", "A few runs each month", "Many more runs"],
-  ["RNA-seq and molecular dynamics", "Example data only", "Your own data"],
+  ["RMSD, Rg and SASA graphs from your own .xvg files", "Unlimited", "Unlimited"],
+  ["RNA-seq, and molecular dynamics from trajectories", "Example data only", "Your own data"],
   ["Upload size for cloud analyses", "Up to 25 MB", "Larger files"],
   ["How long cloud files are kept", "24 hours", "Longer"],
   ["Figure and table downloads", "All formats", "All formats"],

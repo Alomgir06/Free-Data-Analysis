@@ -18,7 +18,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <nav><Link href="/">Analyse</Link><Link href="/upgrade">Upgrade</Link><Link href="/privacy">Privacy</Link></nav>
         </header>
         <main>{children}</main>
-        <footer className="foot">© {SITE.year} {SITE.owner}. All rights reserved.</footer>
+        <footer className="foot">© {SITE.year} <a href={SITE.ownerUrl} target="_blank" rel="noopener">{SITE.owner}</a>. All rights reserved.</footer>
         <Visit />
       </body>
     </html>

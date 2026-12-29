@@ -22,6 +22,7 @@ const commands = {
   init: () => true,
   sheets: ({ s }, m) => JSON.parse(s.sheets(m.bytes, m.name)),
   load: ({ s }, m) => JSON.parse(s.load(m.bytes, m.name, m.sheet ?? 0)),
+  loadMany: ({ s }, m) => JSON.parse(s.load_many(m.files, m.names)),
   qc: ({ s }, m) => JSON.parse(s.qc(JSON.stringify(m.actions))),
   run: ({ s, r }, m) => {
     const out = JSON.parse(s.run(m.analysis, JSON.stringify(m.params), JSON.stringify(m.packages), m.style));
@@ -29,7 +30,12 @@ const commands = {
     return out;
   },
   figure: ({ r }, m) => bytes(r.figure_bytes(m.index, m.format, m.dpi)),
-  excel: ({ s }) => bytes(s.excel()),
+  edit: ({ s, r }, m) => {
+    const out = JSON.parse(s.edit_figure(m.index, JSON.stringify(m.state)));
+    if (out.ok) out.png = bytes(r.figure_bytes(m.index, "png", 160));
+    return out;
+  },
+  excel: ({ s }, m) => bytes(s.excel(JSON.stringify(m.tables), !!m.renamed, !!m.details)),
   code: ({ s }) => bytes(s.code()),
 };
 onmessage = async ({ data: m }) => {

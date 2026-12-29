@@ -1,0 +1,143 @@
+{
+  "id": "md163_rmsd_graph",
+  "number": 163,
+  "name": "RMSD graph",
+  "group": "MD",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Drawing RMSD values that your MD program has already calculated, for one or more simulations.",
+  "shape": "One or more .xvg files from gmx rms, opened together, or a table with a time column and one column per simulation.",
+  "inputs": [
+    {
+      "key": "time",
+      "label": "Time column",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "values",
+      "label": "RMSD columns (one line each)",
+      "type": "columns",
+      "kind": "numeric"
+    },
+    {
+      "key": "time_unit",
+      "label": "Time unit in the file",
+      "type": "select",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Read from the column name"
+        },
+        {
+          "value": "ps",
+          "label": "ps"
+        },
+        {
+          "value": "ns",
+          "label": "ns"
+        },
+        {
+          "value": "frame",
+          "label": "Frame numbers, not time"
+        }
+      ]
+    },
+    {
+      "key": "value_unit",
+      "label": "Unit of the values in the file",
+      "type": "select",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Read from the column name"
+        },
+        {
+          "value": "nm",
+          "label": "nm"
+        },
+        {
+          "value": "Å",
+          "label": "Å"
+        }
+      ]
+    },
+    {
+      "key": "show",
+      "label": "Unit in the graph",
+      "type": "select",
+      "default": "nm",
+      "options": [
+        {
+          "value": "nm",
+          "label": "nm"
+        },
+        {
+          "value": "Å",
+          "label": "Å"
+        }
+      ]
+    },
+    {
+      "key": "start",
+      "label": "Summarise from (ns, or frame)",
+      "type": "number",
+      "default": 0,
+      "min": 0
+    },
+    {
+      "key": "window",
+      "label": "Running average over (ns, or frames; 0 for none)",
+      "type": "number",
+      "default": 0,
+      "min": 0
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "RMSD against time",
+    "Distribution of RMSD"
+  ],
+  "packages": [
+    "numpy",
+    "pandas",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "md_rmsd",
+    "params": {
+      "time": "Time (ps)",
+      "values": [
+        "Protein (nm)",
+        "Complex (nm)"
+      ],
+      "start": 20,
+      "window": 1
+    }
+  },
+  "interpretation": [
+    {
+      "text": "From {{begin}} to {{end}} {{tunit}}, the RMSD of {{name}} averaged {{mean}} {{unit}} and ranged from {{low}} to {{high}} {{unit}}."
+    },
+    {
+      "text": "The table lists every line. A visible gap between single simulations is not evidence of a real difference; repeat each simulation to check it.",
+      "if": "several"
+    }
+  ],
+  "results": [
+    {
+      "text": "{{name}}: mean RMSD {{mean}} {{unit}} (SD {{sd}} over {{frames}} frames, {{begin}} to {{end}} {{tunit}})."
+    }
+  ],
+  "methods": [
+    {
+      "text": "The root-mean-square deviation (RMSD) was calculated beforehand by the MD software; this page only drew the values and summarised them as mean and standard deviation."
+    },
+    {
+      "text": "The thick lines are centred running averages.",
+      "if": "smoothed"
+    }
+  ]
+}

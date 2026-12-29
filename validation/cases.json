@@ -41,5 +41,11 @@
 "b23":["b23_chi_square","hair",{"row":"Hair","column":"Eye"}],
 "b23_yates":["b23_chi_square","mtcars",{"row":"vs","column":"am","yates":true}],
 "b24_fisher":["b24_fisher_mcnemar","mtcars",{"row":"vs","column":"am","method":"fisher"}],
-"b24_mcnemar":["b24_fisher_mcnemar","approval",{"row":"before","column":"after","method":"mcnemar"}]
+"b24_mcnemar":["b24_fisher_mcnemar","approval",{"row":"before","column":"after","method":"mcnemar"}],
+"md163":["md163_rmsd_graph","md_rmsd",{"time":"Time (ps)","values":["Protein (nm)","Complex (nm)"],"start":20,"window":1}],
+"md163_xvg":["md163_rmsd_graph",["apo.xvg","holo.xvg"],{"time":"Time (ps)","values":["apo (nm)","holo (nm)"],"show":"Å"}],
+"md164":["md164_rg_graph","md_rg",{"time":"Time (ps)","values":["Protein (nm)","Complex (nm)"],"start":20,"window":1}],
+"md164_xvg":["md164_rg_graph",["gyrate.xvg"],{"time":"Time (ps)","values":["Rg (nm)","RgX (nm)"]}],
+"md165":["md165_sasa_graph","md_sasa",{"time":"Time (ps)","values":["Protein (nm²)","Complex (nm²)"],"start":20,"window":1}],
+"md165_xvg":["md165_sasa_graph",["area.xvg"],{"time":"Time (ns)","values":["Total (nm²)"],"show":"Å","start":0.3}]
 }

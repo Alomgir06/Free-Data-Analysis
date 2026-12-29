@@ -1,0 +1,143 @@
+{
+  "id": "md165_sasa_graph",
+  "number": 165,
+  "name": "SASA graph",
+  "group": "MD",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Drawing SASA values that your MD program has already calculated, for one or more simulations.",
+  "shape": "One or more .xvg files from gmx sasa, opened together, or a table with a time column and one column per simulation.",
+  "inputs": [
+    {
+      "key": "time",
+      "label": "Time column",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "values",
+      "label": "SASA columns (one line each)",
+      "type": "columns",
+      "kind": "numeric"
+    },
+    {
+      "key": "time_unit",
+      "label": "Time unit in the file",
+      "type": "select",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Read from the column name"
+        },
+        {
+          "value": "ps",
+          "label": "ps"
+        },
+        {
+          "value": "ns",
+          "label": "ns"
+        },
+        {
+          "value": "frame",
+          "label": "Frame numbers, not time"
+        }
+      ]
+    },
+    {
+      "key": "value_unit",
+      "label": "Unit of the values in the file",
+      "type": "select",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Read from the column name"
+        },
+        {
+          "value": "nm",
+          "label": "nm²"
+        },
+        {
+          "value": "Å",
+          "label": "Å²"
+        }
+      ]
+    },
+    {
+      "key": "show",
+      "label": "Unit in the graph",
+      "type": "select",
+      "default": "nm",
+      "options": [
+        {
+          "value": "nm",
+          "label": "nm²"
+        },
+        {
+          "value": "Å",
+          "label": "Å²"
+        }
+      ]
+    },
+    {
+      "key": "start",
+      "label": "Summarise from (ns, or frame)",
+      "type": "number",
+      "default": 0,
+      "min": 0
+    },
+    {
+      "key": "window",
+      "label": "Running average over (ns, or frames; 0 for none)",
+      "type": "number",
+      "default": 0,
+      "min": 0
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "SASA against time",
+    "Distribution of SASA"
+  ],
+  "packages": [
+    "numpy",
+    "pandas",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "md_sasa",
+    "params": {
+      "time": "Time (ps)",
+      "values": [
+        "Protein (nm²)",
+        "Complex (nm²)"
+      ],
+      "start": 20,
+      "window": 1
+    }
+  },
+  "interpretation": [
+    {
+      "text": "From {{begin}} to {{end}} {{tunit}}, the SASA of {{name}} averaged {{mean}} {{unit}} and ranged from {{low}} to {{high}} {{unit}}."
+    },
+    {
+      "text": "The table lists every line. A visible gap between single simulations is not evidence of a real difference; repeat each simulation to check it.",
+      "if": "several"
+    }
+  ],
+  "results": [
+    {
+      "text": "{{name}}: mean SASA {{mean}} {{unit}} (SD {{sd}} over {{frames}} frames, {{begin}} to {{end}} {{tunit}})."
+    }
+  ],
+  "methods": [
+    {
+      "text": "The solvent-accessible surface area (SASA) was calculated beforehand by the MD software; this page only drew the values and summarised them as mean and standard deviation."
+    },
+    {
+      "text": "The thick lines are centred running averages.",
+      "if": "smoothed"
+    }
+  ]
+}

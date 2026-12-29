@@ -1,7 +1,7 @@
 """Compares every analysis with R. Relative tolerance 1e-6 unless listed below."""
-import json, math, re, time, traceback
+import glob, json, math, re, time, traceback
 import pandas as pd
-from rda import runner
+from rda import data, runner, xvg
 
 ROOT = "/repo"
 # Looser limits, each for a numerical reason rather than a disagreement in method.
@@ -13,7 +13,7 @@ ABS = {"b22_tukey": 1e-10}  # p near 1e-9: beyond the accuracy of either ptukey 
 cases = json.load(open(f"{ROOT}/validation/cases.json"))
 want = {}
 part, parts = map(int, SHARD.split("/"))
-for line in open(f"{ROOT}/validation/reference/groups_a_b.tsv", encoding="utf8"):
+for line in (l for f in sorted(glob.glob(f"{ROOT}/validation/reference/*.tsv")) for l in open(f, encoding="utf8")):
     if not line.startswith("#"):
         c, k, v = line.rstrip("\n").split("\t")
         want.setdefault(c, []).append((k, float(v)))
@@ -23,8 +23,12 @@ bad = done = 0
 took = []
 for c, (aid, ds, params) in cases.items():
     t = time.time()
-    df = pd.read_csv(f"{ROOT}/validation/datasets/{ds}.csv") if ds else pd.DataFrame()
     try:
+        if isinstance(ds, list):  # files as a user uploads them, through our own reader
+            read = [(n, data.read_table(open(f"{ROOT}/validation/datasets/{n}", "rb").read(), n)) for n in ds]
+            df = read[0][1] if len(read) == 1 else xvg.join(read)
+        else:
+            df = pd.read_csv(f"{ROOT}/validation/datasets/{ds}.csv") if ds else pd.DataFrame()
         res = runner.run(f"{ROOT}/packages/registry/analyses/{aid}/run.py", df, params, [])
         json.dumps(res.payload([]), allow_nan=False)
     except Exception:

@@ -3,6 +3,7 @@
 import { readFileSync, writeFileSync, readdirSync, mkdirSync, copyFileSync, rmSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseCsv, xlsx } from "./xlsx.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const reg = path.join(root, "packages/registry/analyses");
 const eng = path.join(root, "packages/engine-py/rda");
@@ -22,7 +23,12 @@ for (const id of readdirSync(reg).sort()) {
   if (e.demo.dataset) demos.add(e.demo.dataset);
 }
 entries.sort((a, b) => a.number - b.number);
-for (const d of demos) copyFileSync(path.join(root, `validation/datasets/${d}.csv`), path.join(out, `demo/${d}.csv`));
+// The example each analysis runs on is also its sample file, as CSV and Excel.
+for (const d of demos) {
+  const text = readFileSync(path.join(root, `validation/datasets/${d}.csv`), "utf8");
+  writeFileSync(path.join(out, `demo/${d}.csv`), "\ufeff" + text); // the mark lets Excel read ² and Å
+  writeFileSync(path.join(out, `demo/${d}.xlsx`), xlsx(parseCsv(text)));
+}
 writeFileSync(path.join(out, "engine.json"), JSON.stringify(files));
 writeFileSync(path.join(root, "apps/web/lib/registry.generated.json"), JSON.stringify(entries));
 // The roadmap: planned analyses drop off this list as soon as an entry with their number exists.

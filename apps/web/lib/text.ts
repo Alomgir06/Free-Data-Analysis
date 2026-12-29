@@ -29,6 +29,8 @@ export function render(sentences: Sentence[], out: Outcome) {
 }
 export function methods(sentences: Sentence[], out: Outcome, params: Params) {
   const v = out.versions;
+  const listed = Object.entries({ scipy: "SciPy", statsmodels: "statsmodels", pandas: "pandas", numpy: v.scipy ? "" : "NumPy" }).filter(([k, name]) => name && v[k]).map(([k, name]) => `${name} ${v[k]}`);
+  const used = listed.length > 1 ? `${listed.slice(0, -1).join(", ")} and ${listed.at(-1)}` : listed[0];
   const alpha = params.alpha !== undefined && out.numbers.alpha === undefined ? ` The significance level was ${params.alpha}.` : "";
-  return `${render(sentences, out)} Test performed: ${out.test}.${alpha} Calculations used Python ${v.python} with SciPy ${v.scipy}, statsmodels ${v.statsmodels} and pandas ${v.pandas}.`;
+  return `${render(sentences, out)} Test performed: ${out.test}.${alpha} Calculations used Python ${v.python}${used ? ` with ${used}` : ""}.`;
 }

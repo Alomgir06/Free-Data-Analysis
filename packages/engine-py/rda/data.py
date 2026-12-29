@@ -5,6 +5,7 @@ Result's step log, and imputation only happens through `apply_qc`, which runs th
 choices the user accepted."""
 import io
 import pandas as pd
+from . import xvg
 from .result import AnalysisError
 
 
@@ -15,6 +16,8 @@ def read_table(raw, filename, sheet=0):
             df = pd.read_excel(io.BytesIO(raw), sheet_name=sheet, engine="openpyxl")
         elif name.endswith(".xls"):
             df = pd.read_excel(io.BytesIO(raw), sheet_name=sheet, engine="xlrd")
+        elif name.endswith(".xvg"):
+            df = xvg.read(raw.decode("utf-8", "replace"), filename)
         elif name.endswith((".csv", ".tsv", ".txt")):
             try:
                 text = raw.decode("utf-8-sig")
@@ -24,7 +27,7 @@ def read_table(raw, filename, sheet=0):
             sep = "\t" if name.endswith(".tsv") else max([",", ";", "\t"], key=first.count)
             df = pd.read_csv(io.StringIO(text), sep=sep)
         else:
-            raise AnalysisError("format", "Please upload a CSV, TSV or Excel file.")
+            raise AnalysisError("format", "Please upload a CSV, TSV, Excel or GROMACS .xvg file.")
     except AnalysisError:
         raise
     except Exception as e:

@@ -1,9 +1,10 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ENTRIES } from "@/lib/registry";
+import Link from "next/link";
+import { ENTRIES, PLANNED } from "@/lib/registry";
 import { GROUPS } from "@/lib/site";
 import { call, watchProgress } from "@/lib/engine";
-import type { Entry, Failure, Outcome, Params, View } from "@/lib/types";
+import type { Entry, Failure, Outcome, Params, Planned, View } from "@/lib/types";
 import DataCheck from "./DataCheck";
 import ParamForm, { defaults } from "./ParamForm";
 import Results from "./Results";
@@ -15,6 +16,7 @@ export default function Workbench() {
   const [file, setFile] = useState<Loaded | null>(null);
   const [sheets, setSheets] = useState<{ names: string[]; bytes: Uint8Array; name: string } | null>(null);
   const [entry, setEntry] = useState<Entry | null>(null);
+  const [plan, setPlan] = useState<Planned | null>(null);
   const [params, setParams] = useState<Params>({});
   const [style, setStyle] = useState("journal");
   const [out, setOut] = useState<{ entry: Entry; params: Params; outcome: Outcome } | null>(null);
@@ -46,7 +48,7 @@ export default function Workbench() {
     if (entry) setParams(defaults(entry, v));
   });
   function pick(e: Entry) {
-    setEntry(e); setError(""); setOut(null);
+    setEntry(e); setPlan(null); setError(""); setOut(null);
     setParams(defaults(e, file?.view));
   }
   async function execute(e: Entry, p: Params, look: string, demo: boolean, size: number) {
@@ -71,7 +73,8 @@ export default function Workbench() {
     setBusy("Running the analysis");
     await execute(e, p, style, true, size);
   });
-  const shown = useMemo(() => ENTRIES.filter((e) => (e.name + e.when).toLowerCase().includes(query.toLowerCase())), [query]);
+  const shown = useMemo(() => ENTRIES.filter((e) => `${e.name} ${e.when} ${GROUPS[e.group]}`.toLowerCase().includes(query.toLowerCase())), [query]);
+  const soon = useMemo(() => PLANNED.filter((e) => `${e.name} ${GROUPS[e.group]}`.toLowerCase().includes(query.toLowerCase())), [query]);
   const ready = entry && (!entry.needsData || file);
 
   return (
@@ -80,11 +83,18 @@ export default function Workbench() {
         <label className="field"><span>Find an analysis</span><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="t-test, ANOVA, normality" /></label>
         {Object.entries(GROUPS).map(([g, title]) => {
           const list = shown.filter((e) => e.group === g);
-          return list.length > 0 && (
-            <section key={g}><h2>{title}</h2><ul>{list.map((e) => (
-              <li key={e.id}><button className={entry?.id === e.id ? "item on" : "item"} aria-pressed={entry?.id === e.id} onClick={() => pick(e)}>{e.name}</button></li>))}</ul></section>);
+          const later = soon.filter((e) => e.group === g);
+          if (list.length + later.length === 0) return null;
+          return (
+            <details key={g + (query ? "?" : "")} className="group" open={!!query || list.length > 0}>
+              <summary>{title}<small>{list.length > 0 ? `${list.length} ready` : "Coming soon"}</small></summary>
+              <ul>
+                {list.map((e) => <li key={e.id}><button className={entry?.id === e.id ? "item on" : "item"} aria-pressed={entry?.id === e.id} onClick={() => pick(e)}>{e.name}</button></li>)}
+                {later.map((e) => <li key={e.number}><button className={plan?.number === e.number ? "item soon on" : "item soon"} aria-pressed={plan?.number === e.number} onClick={() => { setPlan(e); setEntry(null); setOut(null); setError(""); }}>{e.name}</button></li>)}
+              </ul>
+            </details>);
         })}
-        {shown.length === 0 && <p className="muted">No analysis matches “{query}”.</p>}
+        {shown.length + soon.length === 0 && <p className="muted">No analysis matches “{query}”.</p>}
       </aside>
       <div className="work">
         {!file && <div className="intro"><h1>Statistics for your research data, free and without a login</h1><p>Your file stays in this browser. Every result shows its steps, its versions and the code that produced it.</p></div>}
@@ -110,6 +120,14 @@ export default function Workbench() {
               {ready ? <button className="main" disabled={!!busy} onClick={() => run()}>Run analysis</button> : <p>Open a data file above to run this, or try the example.</p>}
               <button disabled={!!busy} onClick={() => demo(entry)}>Run with example data</button>
             </div>
+          </section>
+        ) : plan ? (
+          <section className="panel">
+            <h2>{plan.name}</h2>
+            <p><strong>Coming soon.</strong> This analysis is not available yet. Each one is released only after its results have been checked against established software.</p>
+            <p className="muted">{plan.tier === "free" ? "It will be free and run in your browser." : <>It will be part of the <Link href="/upgrade">upgrade plan</Link> and run on our cloud servers.{(plan.group === "MD" || plan.group === "G") && " Everyone will be able to try it on example data."}</>}</p>
+            {plan.group === "MD" && <p className="muted">Input: a finished trajectory (.xtc, .trr, .dcd, .nc) with its topology (.gro, .pdb, .prmtop, .psf, .tpr), or GROMACS .xvg files.</p>}
+            {plan.group === "G" && <p className="muted">Input: a raw count matrix with genes in rows and samples in columns, plus a list of sample groups. Not FASTQ files.</p>}
           </section>
         ) : <p className="hint">Choose an analysis from the list to set it up, or to see it run on example data.</p>}
         <div role="status" className={busy ? "busy" : ""}>{busy}</div>

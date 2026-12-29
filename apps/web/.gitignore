@@ -42,3 +42,4 @@ next-env.d.ts
 
 /public/engine/
 /lib/registry.generated.json
+/lib/planned.generated.json

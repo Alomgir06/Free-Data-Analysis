@@ -37,10 +37,11 @@ async function record(req: Request) {
   await db`insert into rda.visitors (id) values (${id}) on conflict (id) do update set last_seen = now()`;
 
   if (b.kind === "view") {
-    const path = ["/", "/privacy"].includes(String(b.path)) ? String(b.path) : "other";
+    const path = ["/", "/privacy", "/upgrade"].includes(String(b.path)) ? String(b.path) : "other";
     const ref = /^[a-z0-9.-]{1,100}$/i.test(String(b.ref ?? "")) ? String(b.ref).toLowerCase() : "";
     const c = h.get("x-vercel-ip-country") ?? "";
     await db`insert into rda.page_views (visitor_id, path, country, referrer_host) values (${id}, ${path}, ${/^[A-Z]{2}$/.test(c) ? c : "??"}, ${ref})`;
+    if (path === "/upgrade") await db`insert into rda.funnel_events (visitor_id, kind) values (${id}, 'upgrade_viewed')`;
   } else if (b.kind === "run") {
     const e = byId(String(b.analysis));
     if (!e) return done();

@@ -15,7 +15,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       <body>
         <header className="top">
           <Link href="/" className="brand">{SITE.name}</Link>
-          <nav><Link href="/">Analyse</Link><Link href="/privacy">Privacy</Link></nav>
+          <nav><Link href="/">Analyse</Link><Link href="/upgrade">Upgrade</Link><Link href="/privacy">Privacy</Link></nav>
         </header>
         <main>{children}</main>
         <footer className="foot">© {SITE.year} {SITE.owner}. All rights reserved.</footer>

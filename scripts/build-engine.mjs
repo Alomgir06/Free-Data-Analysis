@@ -25,5 +25,9 @@ entries.sort((a, b) => a.number - b.number);
 for (const d of demos) copyFileSync(path.join(root, `validation/datasets/${d}.csv`), path.join(out, `demo/${d}.csv`));
 writeFileSync(path.join(out, "engine.json"), JSON.stringify(files));
 writeFileSync(path.join(root, "apps/web/lib/registry.generated.json"), JSON.stringify(entries));
+// The roadmap: planned analyses drop off this list as soon as an entry with their number exists.
+const built = new Set(entries.map((e) => e.number));
+const planned = JSON.parse(readFileSync(path.join(root, "packages/registry/catalog.json"), "utf8")).filter((c) => !built.has(c.number));
+writeFileSync(path.join(root, "apps/web/lib/planned.generated.json"), JSON.stringify(planned));
 copyFileSync(path.join(root, "packages/engine-py/worker.js"), path.join(out, "worker.js"));
-console.log(`${entries.length} analyses, ${demos.size} demo datasets`);
+console.log(`${entries.length} analyses, ${planned.length} planned, ${demos.size} demo datasets`);

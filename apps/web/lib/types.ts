@@ -10,6 +10,7 @@ export type Entry = {
   when: string; shape: string; inputs: Input[]; needsData: boolean; figures: string[]; packages: string[];
   demo: { dataset: string | null; params: Params }; interpretation: Sentence[]; results: Sentence[]; methods: Sentence[];
 };
+export type Planned = { number: number; name: string; group: string; tier: "free" | "paid" };
 export type Params = Record<string, string | number | boolean | string[]>;
 export type Column = { name: string; kind: "numeric" | "category"; missing: number; levels: number; n: number; suspectText: number; integer: boolean };
 export type View = { rows: number; columns: Column[]; head: Cell[][]; duplicates: number; steps: string[] };

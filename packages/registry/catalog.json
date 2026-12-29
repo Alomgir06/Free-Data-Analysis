@@ -1,0 +1,974 @@
+[
+ {
+  "number": 1,
+  "name": "Descriptive statistics (mean, SD, SEM, median, CI)",
+  "group": "A",
+  "tier": "free"
+ },
+ {
+  "number": 2,
+  "name": "Frequency table and cross-tabulation",
+  "group": "A",
+  "tier": "free"
+ },
+ {
+  "number": 3,
+  "name": "Normality test (Shapiro-Wilk, Q-Q plot)",
+  "group": "A",
+  "tier": "free"
+ },
+ {
+  "number": 4,
+  "name": "Equal-variance test (Levene, Brown-Forsythe)",
+  "group": "A",
+  "tier": "free"
+ },
+ {
+  "number": 5,
+  "name": "Outlier detection (IQR, Grubbs)",
+  "group": "A",
+  "tier": "free"
+ },
+ {
+  "number": 6,
+  "name": "Missing-value analysis and imputation",
+  "group": "A",
+  "tier": "free"
+ },
+ {
+  "number": 7,
+  "name": "Transformation and normalization (log, z-score)",
+  "group": "A",
+  "tier": "free"
+ },
+ {
+  "number": 8,
+  "name": "Sample size and power analysis",
+  "group": "A",
+  "tier": "free"
+ },
+ {
+  "number": 9,
+  "name": "One-sample t-test",
+  "group": "B",
+  "tier": "free"
+ },
+ {
+  "number": 10,
+  "name": "Unpaired t-test (Student, Welch)",
+  "group": "B",
+  "tier": "free"
+ },
+ {
+  "number": 11,
+  "name": "Paired t-test",
+  "group": "B",
+  "tier": "free"
+ },
+ {
+  "number": 12,
+  "name": "Mann-Whitney U",
+  "group": "B",
+  "tier": "free"
+ },
+ {
+  "number": 13,
+  "name": "Wilcoxon signed-rank",
+  "group": "B",
+  "tier": "free"
+ },
+ {
+  "number": 14,
+  "name": "One-way ANOVA (Welch included)",
+  "group": "B",
+  "tier": "free"
+ },
+ {
+  "number": 15,
+  "name": "Two-way and factorial ANOVA",
+  "group": "B",
+  "tier": "free"
+ },
+ {
+  "number": 16,
+  "name": "Repeated-measures ANOVA",
+  "group": "B",
+  "tier": "free"
+ },
+ {
+  "number": 17,
+  "name": "Mixed ANOVA",
+  "group": "B",
+  "tier": "free"
+ },
+ {
+  "number": 18,
+  "name": "ANCOVA",
+  "group": "B",
+  "tier": "free"
+ },
+ {
+  "number": 19,
+  "name": "MANOVA",
+  "group": "B",
+  "tier": "free"
+ },
+ {
+  "number": 20,
+  "name": "Kruskal-Wallis and Dunn",
+  "group": "B",
+  "tier": "free"
+ },
+ {
+  "number": 21,
+  "name": "Friedman and Nemenyi",
+  "group": "B",
+  "tier": "free"
+ },
+ {
+  "number": 22,
+  "name": "Post-hoc (Tukey, Dunnett, Holm, Games-Howell)",
+  "group": "B",
+  "tier": "free"
+ },
+ {
+  "number": 23,
+  "name": "Chi-square test",
+  "group": "B",
+  "tier": "free"
+ },
+ {
+  "number": 24,
+  "name": "Fisher's exact and McNemar",
+  "group": "B",
+  "tier": "free"
+ },
+ {
+  "number": 25,
+  "name": "Pearson correlation",
+  "group": "C",
+  "tier": "free"
+ },
+ {
+  "number": 26,
+  "name": "Spearman and Kendall",
+  "group": "C",
+  "tier": "free"
+ },
+ {
+  "number": 27,
+  "name": "Partial correlation",
+  "group": "C",
+  "tier": "free"
+ },
+ {
+  "number": 28,
+  "name": "Correlation matrix heatmap",
+  "group": "C",
+  "tier": "free"
+ },
+ {
+  "number": 29,
+  "name": "Simple linear regression",
+  "group": "C",
+  "tier": "free"
+ },
+ {
+  "number": 30,
+  "name": "Multiple linear regression",
+  "group": "C",
+  "tier": "free"
+ },
+ {
+  "number": 31,
+  "name": "Hierarchical regression",
+  "group": "C",
+  "tier": "free"
+ },
+ {
+  "number": 32,
+  "name": "Binary logistic regression",
+  "group": "C",
+  "tier": "free"
+ },
+ {
+  "number": 33,
+  "name": "Ordinal and multinomial logistic",
+  "group": "C",
+  "tier": "free"
+ },
+ {
+  "number": 34,
+  "name": "Poisson and negative binomial",
+  "group": "C",
+  "tier": "free"
+ },
+ {
+  "number": 35,
+  "name": "Nonlinear curve fitting",
+  "group": "C",
+  "tier": "free"
+ },
+ {
+  "number": 36,
+  "name": "Linear mixed model",
+  "group": "C",
+  "tier": "paid"
+ },
+ {
+  "number": 37,
+  "name": "Generalized linear mixed model",
+  "group": "C",
+  "tier": "paid"
+ },
+ {
+  "number": 38,
+  "name": "Ridge, Lasso, Elastic net",
+  "group": "C",
+  "tier": "free"
+ },
+ {
+  "number": 39,
+  "name": "Dose-response (IC50, EC50)",
+  "group": "D",
+  "tier": "free"
+ },
+ {
+  "number": 40,
+  "name": "Michaelis-Menten (Km, Vmax)",
+  "group": "D",
+  "tier": "free"
+ },
+ {
+  "number": 41,
+  "name": "Enzyme inhibition (Ki and type of inhibition)",
+  "group": "D",
+  "tier": "free"
+ },
+ {
+  "number": 42,
+  "name": "Saturation binding (Kd, Bmax)",
+  "group": "D",
+  "tier": "free"
+ },
+ {
+  "number": 43,
+  "name": "Standard curve and ELISA (4PL)",
+  "group": "D",
+  "tier": "free"
+ },
+ {
+  "number": 44,
+  "name": "qPCR relative expression (ΔΔCt)",
+  "group": "D",
+  "tier": "free"
+ },
+ {
+  "number": 45,
+  "name": "qPCR primer efficiency",
+  "group": "D",
+  "tier": "free"
+ },
+ {
+  "number": 46,
+  "name": "Cell viability (MTT)",
+  "group": "D",
+  "tier": "free"
+ },
+ {
+  "number": 47,
+  "name": "Growth curve (logistic, Gompertz)",
+  "group": "D",
+  "tier": "free"
+ },
+ {
+  "number": 48,
+  "name": "Drug synergy (Bliss, Loewe)",
+  "group": "D",
+  "tier": "paid"
+ },
+ {
+  "number": 49,
+  "name": "Band intensity comparison",
+  "group": "D",
+  "tier": "free"
+ },
+ {
+  "number": 50,
+  "name": "RCBD and split-plot ANOVA, LSD, DMRT",
+  "group": "D",
+  "tier": "free"
+ },
+ {
+  "number": 51,
+  "name": "Kaplan-Meier and log-rank",
+  "group": "E",
+  "tier": "free"
+ },
+ {
+  "number": 52,
+  "name": "Cox proportional hazards",
+  "group": "E",
+  "tier": "paid"
+ },
+ {
+  "number": 53,
+  "name": "ROC curve and AUC",
+  "group": "E",
+  "tier": "free"
+ },
+ {
+  "number": 54,
+  "name": "Sensitivity, specificity, PPV, NPV",
+  "group": "E",
+  "tier": "free"
+ },
+ {
+  "number": 55,
+  "name": "Odds ratio and relative risk",
+  "group": "E",
+  "tier": "free"
+ },
+ {
+  "number": 56,
+  "name": "Bland-Altman",
+  "group": "E",
+  "tier": "free"
+ },
+ {
+  "number": 57,
+  "name": "Meta-analysis and forest plot",
+  "group": "E",
+  "tier": "paid"
+ },
+ {
+  "number": 58,
+  "name": "Funnel plot and Egger's test",
+  "group": "E",
+  "tier": "paid"
+ },
+ {
+  "number": 59,
+  "name": "Propensity score matching",
+  "group": "E",
+  "tier": "paid"
+ },
+ {
+  "number": 60,
+  "name": "Intraclass correlation (ICC)",
+  "group": "E",
+  "tier": "free"
+ },
+ {
+  "number": 61,
+  "name": "PCA (score, loading, scree)",
+  "group": "F",
+  "tier": "free"
+ },
+ {
+  "number": 62,
+  "name": "PLS-DA and VIP",
+  "group": "F",
+  "tier": "paid"
+ },
+ {
+  "number": 63,
+  "name": "Linear discriminant analysis",
+  "group": "F",
+  "tier": "free"
+ },
+ {
+  "number": 64,
+  "name": "t-SNE and UMAP",
+  "group": "F",
+  "tier": "paid"
+ },
+ {
+  "number": 65,
+  "name": "Hierarchical clustering heatmap",
+  "group": "F",
+  "tier": "free"
+ },
+ {
+  "number": 66,
+  "name": "K-means and DBSCAN",
+  "group": "F",
+  "tier": "free"
+ },
+ {
+  "number": 67,
+  "name": "PERMANOVA",
+  "group": "F",
+  "tier": "paid"
+ },
+ {
+  "number": 68,
+  "name": "Alpha and beta diversity, PCoA, NMDS",
+  "group": "F",
+  "tier": "paid"
+ },
+ {
+  "number": 69,
+  "name": "Random forest",
+  "group": "F",
+  "tier": "free"
+ },
+ {
+  "number": 70,
+  "name": "SVM and gradient boosting",
+  "group": "F",
+  "tier": "paid"
+ },
+ {
+  "number": 71,
+  "name": "Cross-validation and confusion matrix",
+  "group": "F",
+  "tier": "free"
+ },
+ {
+  "number": 72,
+  "name": "SHAP feature importance",
+  "group": "F",
+  "tier": "paid"
+ },
+ {
+  "number": 73,
+  "name": "Count QC and low-count filter",
+  "group": "G",
+  "tier": "paid"
+ },
+ {
+  "number": 74,
+  "name": "Normalization (TMM, VST, CPM)",
+  "group": "G",
+  "tier": "paid"
+ },
+ {
+  "number": 75,
+  "name": "Sample distance and PCA",
+  "group": "G",
+  "tier": "paid"
+ },
+ {
+  "number": 76,
+  "name": "Batch correction (ComBat)",
+  "group": "G",
+  "tier": "paid"
+ },
+ {
+  "number": 77,
+  "name": "Differential expression: DESeq2",
+  "group": "G",
+  "tier": "paid"
+ },
+ {
+  "number": 78,
+  "name": "Differential expression: edgeR, limma-voom",
+  "group": "G",
+  "tier": "paid"
+ },
+ {
+  "number": 79,
+  "name": "Volcano plot",
+  "group": "G",
+  "tier": "paid"
+ },
+ {
+  "number": 80,
+  "name": "MA plot",
+  "group": "G",
+  "tier": "paid"
+ },
+ {
+  "number": 81,
+  "name": "DEG heatmap",
+  "group": "G",
+  "tier": "paid"
+ },
+ {
+  "number": 82,
+  "name": "Venn and UpSet plot",
+  "group": "G",
+  "tier": "paid"
+ },
+ {
+  "number": 83,
+  "name": "GO enrichment",
+  "group": "G",
+  "tier": "paid"
+ },
+ {
+  "number": 84,
+  "name": "Reactome pathway enrichment",
+  "group": "G",
+  "tier": "paid"
+ },
+ {
+  "number": 85,
+  "name": "GSEA",
+  "group": "G",
+  "tier": "paid"
+ },
+ {
+  "number": 86,
+  "name": "WGCNA co-expression",
+  "group": "G",
+  "tier": "paid"
+ },
+ {
+  "number": 87,
+  "name": "PPI network and hub gene",
+  "group": "G",
+  "tier": "paid"
+ },
+ {
+  "number": 88,
+  "name": "Likert analysis and diverging bar",
+  "group": "H",
+  "tier": "free"
+ },
+ {
+  "number": 89,
+  "name": "Cronbach's alpha and McDonald's omega",
+  "group": "H",
+  "tier": "free"
+ },
+ {
+  "number": 90,
+  "name": "Item analysis",
+  "group": "H",
+  "tier": "free"
+ },
+ {
+  "number": 91,
+  "name": "Exploratory factor analysis (KMO, Bartlett)",
+  "group": "H",
+  "tier": "free"
+ },
+ {
+  "number": 92,
+  "name": "Confirmatory factor analysis",
+  "group": "H",
+  "tier": "paid"
+ },
+ {
+  "number": 93,
+  "name": "Structural equation modeling",
+  "group": "H",
+  "tier": "paid"
+ },
+ {
+  "number": 94,
+  "name": "PLS-SEM",
+  "group": "H",
+  "tier": "paid"
+ },
+ {
+  "number": 95,
+  "name": "Path analysis",
+  "group": "H",
+  "tier": "paid"
+ },
+ {
+  "number": 96,
+  "name": "Mediation (bootstrap)",
+  "group": "H",
+  "tier": "paid"
+ },
+ {
+  "number": 97,
+  "name": "Moderation and interaction plot",
+  "group": "H",
+  "tier": "free"
+ },
+ {
+  "number": 98,
+  "name": "Measurement invariance",
+  "group": "H",
+  "tier": "paid"
+ },
+ {
+  "number": 99,
+  "name": "AVE, composite reliability, HTMT",
+  "group": "H",
+  "tier": "paid"
+ },
+ {
+  "number": 100,
+  "name": "Common method bias (Harman)",
+  "group": "H",
+  "tier": "free"
+ },
+ {
+  "number": 101,
+  "name": "Latent class analysis",
+  "group": "H",
+  "tier": "paid"
+ },
+ {
+  "number": 102,
+  "name": "Weighted survey analysis",
+  "group": "H",
+  "tier": "paid"
+ },
+ {
+  "number": 103,
+  "name": "Time-series decomposition",
+  "group": "I",
+  "tier": "free"
+ },
+ {
+  "number": 104,
+  "name": "Stationarity (ADF, KPSS)",
+  "group": "I",
+  "tier": "free"
+ },
+ {
+  "number": 105,
+  "name": "ARIMA and SARIMA forecast",
+  "group": "I",
+  "tier": "free"
+ },
+ {
+  "number": 106,
+  "name": "VAR and Granger causality",
+  "group": "I",
+  "tier": "free"
+ },
+ {
+  "number": 107,
+  "name": "Cointegration (Johansen, ARDL)",
+  "group": "I",
+  "tier": "free"
+ },
+ {
+  "number": 108,
+  "name": "VECM",
+  "group": "I",
+  "tier": "free"
+ },
+ {
+  "number": 109,
+  "name": "ARCH and GARCH",
+  "group": "I",
+  "tier": "paid"
+ },
+ {
+  "number": 110,
+  "name": "Panel: pooled, fixed, random, Hausman",
+  "group": "I",
+  "tier": "paid"
+ },
+ {
+  "number": 111,
+  "name": "Dynamic panel GMM",
+  "group": "I",
+  "tier": "paid"
+ },
+ {
+  "number": 112,
+  "name": "IV and 2SLS",
+  "group": "I",
+  "tier": "paid"
+ },
+ {
+  "number": 113,
+  "name": "Difference-in-differences",
+  "group": "I",
+  "tier": "free"
+ },
+ {
+  "number": 114,
+  "name": "Event study",
+  "group": "I",
+  "tier": "free"
+ },
+ {
+  "number": 115,
+  "name": "Financial ratio and trend",
+  "group": "I",
+  "tier": "free"
+ },
+ {
+  "number": 116,
+  "name": "CAPM, beta, Sharpe ratio",
+  "group": "I",
+  "tier": "free"
+ },
+ {
+  "number": 117,
+  "name": "RFM customer segmentation",
+  "group": "I",
+  "tier": "free"
+ },
+ {
+  "number": 118,
+  "name": "Regression diagnostics (VIF, Breusch-Pagan, Durbin-Watson)",
+  "group": "I",
+  "tier": "free"
+ },
+ {
+  "number": 119,
+  "name": "Word frequency and word cloud",
+  "group": "J",
+  "tier": "free"
+ },
+ {
+  "number": 120,
+  "name": "Concordance (KWIC) and collocation",
+  "group": "J",
+  "tier": "free"
+ },
+ {
+  "number": 121,
+  "name": "TF-IDF and keyness",
+  "group": "J",
+  "tier": "free"
+ },
+ {
+  "number": 122,
+  "name": "Topic modeling (LDA)",
+  "group": "J",
+  "tier": "paid"
+ },
+ {
+  "number": 123,
+  "name": "Sentiment analysis",
+  "group": "J",
+  "tier": "paid"
+ },
+ {
+  "number": 124,
+  "name": "Lexical diversity and readability",
+  "group": "J",
+  "tier": "free"
+ },
+ {
+  "number": 125,
+  "name": "Content analysis (code count)",
+  "group": "J",
+  "tier": "free"
+ },
+ {
+  "number": 126,
+  "name": "Thematic analysis support (manual coding)",
+  "group": "J",
+  "tier": "paid"
+ },
+ {
+  "number": 127,
+  "name": "Cohen's kappa, Fleiss' kappa, Krippendorff's alpha",
+  "group": "J",
+  "tier": "free"
+ },
+ {
+  "number": 128,
+  "name": "Correspondence analysis",
+  "group": "J",
+  "tier": "free"
+ },
+ {
+  "number": 129,
+  "name": "Social network analysis",
+  "group": "J",
+  "tier": "free"
+ },
+ {
+  "number": 130,
+  "name": "Bibliometric analysis",
+  "group": "J",
+  "tier": "paid"
+ },
+ {
+  "number": 131,
+  "name": "Backbone RMSD",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 132,
+  "name": "Ligand RMSD",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 133,
+  "name": "RMSF (per residue)",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 134,
+  "name": "Radius of gyration",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 135,
+  "name": "SASA (total and per residue)",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 136,
+  "name": "Hydrogen bonds (count and lifetime)",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 137,
+  "name": "Salt bridges",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 138,
+  "name": "Protein-ligand contacts",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 139,
+  "name": "Minimum protein-ligand distance",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 140,
+  "name": "Hydrophobic and π-stacking contacts",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 141,
+  "name": "DSSP secondary structure",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 142,
+  "name": "Secondary structure percentages over time",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 143,
+  "name": "PCA (PC1 vs PC2, scree)",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 144,
+  "name": "Free energy landscape (ΔG = −kT ln P)",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 145,
+  "name": "DCCM",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 146,
+  "name": "Clustering and representative structures",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 147,
+  "name": "MM-GBSA binding free energy",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 148,
+  "name": "Per-residue energy decomposition",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 149,
+  "name": "Convergence (block average, half comparison)",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 150,
+  "name": "Phi-psi and Ramachandran density",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 151,
+  "name": "Chi1 and chi2 rotamers",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 152,
+  "name": "Ligand dihedral angles",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 153,
+  "name": "Inter-residue distance matrix",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 154,
+  "name": "Native contacts (Q)",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 155,
+  "name": "Water bridges and pocket water",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 156,
+  "name": "Pocket volume and depth",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 157,
+  "name": "Porcupine and PC motion plots",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 158,
+  "name": "Energy and system logs (T, P, density)",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 159,
+  "name": "Ligand occupancy map",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 160,
+  "name": "Replicate mean and SD",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 161,
+  "name": "Multi-system comparison (no limit on systems)",
+  "group": "MD",
+  "tier": "paid"
+ },
+ {
+  "number": 162,
+  "name": "MD Methods paragraph",
+  "group": "MD",
+  "tier": "paid"
+ }
+]

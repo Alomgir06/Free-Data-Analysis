@@ -6,7 +6,9 @@ import { GROUPS } from "@/lib/site";
 import { call, watchProgress } from "@/lib/engine";
 import type { Entry, Failure, Outcome, Params, Planned, View } from "@/lib/types";
 import { safeParams } from "@/lib/suggest";
+import type { Lang } from "@/lib/easy";
 import DataCheck from "./DataCheck";
+import Easy, { type Told } from "./Easy";
 import Example from "./Example";
 import Helper from "./Helper";
 import ParamForm, { defaults } from "./ParamForm";
@@ -23,7 +25,9 @@ export default function Workbench() {
   const [plan, setPlan] = useState<Planned | null>(null);
   const [params, setParams] = useState<Params>({});
   const [style, setStyle] = useState("journal");
-  const [out, setOut] = useState<{ entry: Entry; params: Params; outcome: Outcome; run: number } | null>(null);
+  const [out, setOut] = useState<{ entry: Entry; params: Params; outcome: Outcome; run: number; told?: Told } | null>(null);
+  const [mode, setMode] = useState<"easy" | "all">("easy");
+  const [lang, setLang] = useState<Lang>("en");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState("");
   const [query, setQuery] = useState("");
@@ -74,16 +78,28 @@ export default function Workbench() {
     setParams({ ...defaults(e, file?.view), ...safeParams(e, p, file?.view.columns ?? []) });
     setTimeout(() => setup.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   }
-  async function execute(e: Entry, p: Params, look: string, demo: boolean, size: number, keep = false) {
+  async function execute(e: Entry, p: Params, look: string, demo: boolean, size: number, keep = false, told?: Told) {
     const t = performance.now();
     const r = await call<Outcome | Failure>("run", { analysis: e.id, params: p, packages: e.packages, style: look });
     fetch("/api/track", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ kind: "run", analysis: e.id, ok: r.ok, code: r.ok ? null : r.code, ms: Math.round(performance.now() - t), bytes: size, demo }) }).catch(() => {});
     if (!r.ok) { setOut(null); throw new Error(r.message); }
-    setOut((o) => ({ entry: e, params: p, outcome: r, run: keep && o ? o.run : (o?.run ?? 0) + 1 }));
+    setOut((o) => ({ entry: e, params: p, outcome: r, run: keep && o ? o.run : (o?.run ?? 0) + 1, told: keep ? o?.told : told }));
+    return r;
   }
   const run = () => entry && guard("Running the analysis", () => execute(entry, params, style, file?.demo ?? false, file?.size ?? 0));
   /** Same analysis in another figure style: the names and colours already edited are kept. */
   const restyle = (look: string) => { setStyle(look); if (out) guard("Redrawing the figures", () => execute(out.entry, out.params, look, file?.demo ?? false, file?.size ?? 0, true)); };
+  const clean = async (actions: { kind: string; column?: string }[]) => {
+    const r = await call<({ ok: true } & View) | Failure>("qc", { actions });
+    if (!r.ok) throw new Error(r.message);
+    setFile((f) => f && { ...f, view: r });
+    return r;
+  };
+  const sample = () => guard("Opening the example", async () => {
+    setSheets(null);
+    await load(new Uint8Array(await (await fetch("/engine/demo/plants.csv")).arrayBuffer()), "Example: plants.csv", true);
+  });
+  const change = (m: "easy" | "all") => { setMode(m); setOut(null); setError(""); setEntry(null); setPlan(null); };
   const demo = (e: Entry) => guard("Opening the example", async () => {
     setEntry(e);
     let size = 0;
@@ -103,8 +119,13 @@ export default function Workbench() {
   const ready = entry && (!entry.needsData || file);
 
   return (
-    <div className="bench">
-      <aside aria-label="Analyses">
+    <>
+    <div className="modes">
+      <div role="group" aria-label="How to work"><button aria-pressed={mode === "easy"} disabled={!!busy} onClick={() => mode !== "easy" && change("easy")}>{lang === "bn" && mode === "easy" ? "সহজ মোড" : "Easy mode"}</button><button aria-pressed={mode === "all"} disabled={!!busy} onClick={() => mode !== "all" && change("all")}>{lang === "bn" && mode === "easy" ? `সব ${ENTRIES.length}টি বিশ্লেষণ` : `All ${ENTRIES.length} analyses`}</button></div>
+      {mode === "easy" && <div role="group" aria-label="Language"><button aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button><button aria-pressed={lang === "bn"} lang="bn" onClick={() => setLang("bn")}>বাংলা</button></div>}
+    </div>
+    <div className={mode === "easy" ? "bench easy" : "bench"}>
+      {mode === "all" && <aside aria-label="Analyses">
         <label className="field"><span>Find an analysis</span><input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="t-test, ANOVA, normality" /></label>
         {Object.entries(GROUPS).map(([g, title]) => {
           const list = shown.filter((e) => e.group === g);
@@ -120,9 +141,11 @@ export default function Workbench() {
             </details>);
         })}
         {shown.length + soon.length === 0 && <p className="muted">No analysis matches “{query}”.</p>}
-      </aside>
+      </aside>}
       <div className="work">
-        {!file && <div className="intro"><h1>Statistics for your research data, free and without a login</h1><p>Your file stays in this browser. Every result shows its steps, its versions and the code that produced it.</p></div>}
+        {!file && (mode === "easy" && lang === "bn"
+          ? <div className="intro" lang="bn"><h1>ফাইল দিন, প্রশ্ন বাছুন, ফল দেখুন</h1><p>আপনার ফাইল এই ব্রাউজারেই থাকে, কোথাও আপলোড হয় না। লগইন লাগে না।</p></div>
+          : <div className="intro"><h1>{mode === "easy" ? "Add your file, pick a question, see the answer" : "Statistics for your research data, free and without a login"}</h1><p>Your file stays in this browser. {mode === "easy" ? "It is free, and there is no login." : "Every result shows its steps, its versions and the code that produced it."}</p></div>)}
         <section className="panel">
           <div className={file ? "drop small" : "drop"} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); const l = [...e.dataTransfer.files]; if (l.length && !busy) open(l); }}>
             <div>{file ? <><strong>{file.name}</strong><span className="muted"> {file.view.rows} rows, {file.view.columns.length} columns</span></> : <><strong>Drop a data file here</strong><p className="muted">CSV, TSV, Excel or GROMACS .xvg, up to 25 MB. The first row of a table should hold column names. For text analysis, Word (.docx) and .txt files also work. Several .xvg files or several documents can be opened together.</p></>}</div>
@@ -130,14 +153,12 @@ export default function Workbench() {
             <input ref={input} type="file" hidden multiple accept=".csv,.tsv,.txt,.docx,.xlsx,.xlsm,.xls,.xvg" aria-label="Data file" onChange={(e) => { const l = [...(e.target.files ?? [])]; if (l.length) open(l); e.target.value = ""; }} />
           </div>
           {sheets && <label className="field inline"><span>Sheet</span><select disabled={!!busy} onChange={(e) => { const i = Number(e.target.value); guard("Reading the sheet", async () => { const v = await load(sheets.bytes, sheets.name, false, i); if (entry) setParams(defaults(entry, v)); }); }}>{sheets.names.map((n, i) => <option key={n} value={i}>{n}</option>)}</select></label>}
-          {file && <DataCheck key={file.name + file.raw.rows + file.raw.columns.map((c) => c.name).join()} raw={file.raw} view={file.view} busy={!!busy} apply={(actions) => guard("Applying your choices", async () => {
-            const r = await call<({ ok: true } & View) | Failure>("qc", { actions });
-            if (!r.ok) throw new Error(r.message);
-            setFile({ ...file, view: r }); setOut(null);
-          })} />}
+          {mode === "all" && file && <DataCheck key={file.name + file.raw.rows + file.raw.columns.map((c) => c.name).join()} raw={file.raw} view={file.view} busy={!!busy} apply={(actions) => guard("Applying your choices", async () => { await clean(actions); setOut(null); })} />}
         </section>
-        <Helper columns={file?.view.columns ?? NONE} choose={choose} />
-        {entry ? (
+        {mode === "easy" && <Easy key={file ? file.name + file.raw.rows + file.raw.columns.map((c) => c.name).join() : ""} view={file?.raw ?? null} lang={lang} busy={!!busy} guard={guard} clean={clean} sample={sample} other={() => change("all")} start={() => setOut(null)}
+          run={(e, p, told) => execute(e, p, style, file?.demo ?? false, file?.size ?? 0, false, told)} last={out?.told ? out : null} />}
+        {mode === "all" && <Helper columns={file?.view.columns ?? NONE} choose={choose} />}
+        {mode === "easy" ? null : entry ? (
           <section className="panel" ref={setup}>
             <h2>{entry.name}</h2>
             <p className="muted">{entry.when} {entry.shape}</p>
@@ -160,8 +181,9 @@ export default function Workbench() {
         <div role="status" className={busy ? "busy" : ""}>{busy}</div>
         {entry && !out && <Example key={entry.id} entry={entry} />}
         {error && <p role="alert" className="error">{error}</p>}
-        <div ref={results}>{out && <Results key={out.run} entry={out.entry} params={out.params} outcome={out.outcome} style={style} busy={!!busy} restyle={restyle} />}</div>
+        <div ref={results}>{out && <Results key={out.run} told={out.told} lang={lang} entry={out.entry} params={out.params} outcome={out.outcome} style={style} busy={!!busy} restyle={restyle} />}</div>
       </div>
     </div>
+    </>
   );
 }

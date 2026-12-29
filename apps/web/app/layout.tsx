@@ -15,7 +15,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <html lang="en">
       <body>
         <header className="top">
-          <Link href="/" className="brand">{SITE.name}</Link>
+          <Link href="/" className="brand"><svg width="40" height="28" viewBox="0 0 40 28" aria-hidden="true"><path d="M28 17.5C31 21.5 34 23.5 38 24L28 24Z" fill="#d85a30" /><path d="M2 24C12 23 13 4 20 4S28 23 38 24" fill="none" stroke="#1d9e75" strokeWidth="3" strokeLinecap="round" /></svg>{SITE.name}</Link>
           <nav><Link href="/">Analyse</Link><Link href="/upgrade">Upgrade</Link><Link href="/privacy">Privacy</Link><AdminLink /></nav>
         </header>
         <main>{children}</main>

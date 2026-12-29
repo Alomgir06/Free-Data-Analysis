@@ -3,7 +3,7 @@ import io
 import json
 import zipfile
 import pandas as pd
-from . import data, runner, xvg
+from . import data, easy, report, runner, xvg
 from .result import AnalysisError, clean
 
 raw = table = None
@@ -74,6 +74,14 @@ def qc(actions_json):
     return _guard(go)
 
 
+def look(cols_json, numeric_json):
+    return _guard(lambda: easy.look(table, json.loads(cols_json), json.loads(numeric_json)))
+
+
+def facts(kind, cols_json):
+    return _guard(lambda: easy.facts(table, kind, json.loads(cols_json)))
+
+
 def run(aid, params_json, packages_json, style):
     path = f"/engine/analyses/{aid}/run.py"
     df = table if table is not None else pd.DataFrame()
@@ -107,6 +115,12 @@ def excel(tables_json, renamed, details):
                 info.append(("Note", "Names in the tables were changed by the user after the analysis. The numbers were not."))
             pd.DataFrame(info, columns=["Item", "Detail"]).to_excel(w, sheet_name="How it was done", index=False)
     return b.getvalue()
+
+
+def word(m_json):
+    """The result as shown on the page, with the figures as the user edited them."""
+    figs = [(f["title"], bytes(runner.figure_bytes(i, "png", 200))) for i, f in enumerate(last["out"]["figures"])]
+    return report.build(json.loads(m_json), figs, 200)
 
 
 MAIN = '''"""Reproduces the result. Needs Python {py} and: pip install -r requirements.txt

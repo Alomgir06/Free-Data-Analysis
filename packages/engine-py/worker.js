@@ -39,6 +39,9 @@ const commands = {
     return out;
   },
   excel: ({ s }, m) => bytes(s.excel(JSON.stringify(m.tables), !!m.renamed, !!m.details)),
+  word: ({ s }, m) => bytes(s.word(JSON.stringify(m.report))),
+  look: ({ s }, m) => JSON.parse(s.look(JSON.stringify(m.columns), JSON.stringify(m.numeric))),
+  facts: ({ s }, m) => JSON.parse(s.facts(m.kind, JSON.stringify(m.columns))),
   code: ({ s }) => bytes(s.code()),
 };
 onmessage = async ({ data: m }) => {

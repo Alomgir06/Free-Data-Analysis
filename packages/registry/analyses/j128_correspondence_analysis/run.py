@@ -73,19 +73,24 @@ def run(df, p):
             o[f"Quality on axis {j + 1} (cos²)"] = X[:, j] ** 2 / np.where(d2 > 0, d2, np.nan)
         res.table(title, o)
     names = [text.drawable(list(map(str, t.index)), res), text.drawable(list(map(str, t.columns)), res)]
-    fig, ax = theme.new(6, 5 if plane else 2.6)
+    fig, ax = theme.new(6.6, 4.6 if plane else 2.6)
     ax.axhline(0, color="#999999", linewidth=0.7)
     ax.axvline(0, color="#999999", linewidth=0.7)
     for X, ns, mark, l, col in zip((F, G), names, "o^", (r, cname if cname != "Column" else "Columns"), theme.COLORS):
         y = X[:, 1] if plane else np.zeros(len(X))
         ax.scatter(X[:, 0], y, marker=mark, s=30, color=col, label=l, zorder=3, linewidths=0)
         for i, (x_, y_, w_) in enumerate(zip(X[:, 0], y, ns)):
-            ax.annotate(w_, (x_, y_), xytext=(4, 4) if plane else (0, 7 if mark == "o" else -9), textcoords="offset points", fontsize="small", color=col, **({} if plane else {"rotation": 45, "ha": "left" if mark == "o" else "right", "va": "bottom" if mark == "o" else "top"}))
+            ax.annotate(w_, (x_, y_), xytext=(4, 4) if plane else (0, 7 if mark == "o" else -9), textcoords="offset points", fontsize="small", **({} if plane else {"rotation": 45, "ha": "left" if mark == "o" else "right", "va": "bottom" if mark == "o" else "top"}))
     ax.margins(0.12)
     ax.set_xlabel(f"Axis 1 ({pct[0]:.1f}%)")
     if plane:
         ax.set_ylabel(f"Axis 2 ({pct[1]:.1f}%)")
-        ax.set_aspect("equal", adjustable="datalim")
+        # A square map with the same scale on both axes, so that distances can be read.
+        lims = [ax.get_xlim(), ax.get_ylim()]
+        half = max(hi - lo for lo, hi in lims) / 2
+        ax.set_xlim(sum(lims[0]) / 2 - half, sum(lims[0]) / 2 + half)
+        ax.set_ylim(sum(lims[1]) / 2 - half, sum(lims[1]) / 2 + half)
+        ax.set_aspect("equal")
     else:
         ax.set_yticks([])
         ax.set_ylim(-1, 1)

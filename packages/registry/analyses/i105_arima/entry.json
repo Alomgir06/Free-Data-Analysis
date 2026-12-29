@@ -150,7 +150,7 @@
   ],
   "methods": [
     {
-      "text": "A {{model}} model was fitted to {{scale}} by exact maximum likelihood."
+      "text": "An {{model}} model was fitted to {{scale}} by exact maximum likelihood."
     },
     {
       "text": "The order was chosen by AICc in a stepwise search, with the number of differences set by the KPSS test and the strength of the season.",

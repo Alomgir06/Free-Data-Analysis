@@ -25,3 +25,9 @@ variables in `.env.example`, placed in `apps/web/.env.local`.
 To recompute the R values: `npm install` in `validation`, then `npm run reference`.
 
 Copyright (c) 2026 Alomgir Hossain. All rights reserved.
+
+## Deploy
+
+The live site is https://pvalio.vercel.app (Vercel project `pvalio`, root directory `apps/web`).
+Vercel's free plan only builds commits whose author is the account owner, so the
+owner's GitHub login must be connected to their Vercel account.

@@ -1,0 +1,111 @@
+{
+  "id": "d42_saturation_binding",
+  "number": 42,
+  "name": "Saturation binding (Kd, Bmax)",
+  "group": "D",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Finding how tightly a ligand binds and how many binding sites there are.",
+  "shape": "One row per measurement: free ligand concentration and amount bound.",
+  "inputs": [
+    {
+      "key": "ligand",
+      "label": "Ligand concentration",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "bound",
+      "label": "Amount bound",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "group",
+      "label": "Receptor or condition (optional)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "model",
+      "label": "What was measured",
+      "type": "select",
+      "default": "specific",
+      "options": [
+        {
+          "value": "specific",
+          "label": "Specific binding, background already removed"
+        },
+        {
+          "value": "total",
+          "label": "Total binding: also fit a straight-line background"
+        }
+      ]
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Binding curve"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "binding",
+    "params": {
+      "ligand": "Ligand",
+      "bound": "Bound",
+      "model": "total"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "Kd is {{kd}} ({{conf}}% CI {{kd_low}} to {{kd_high}}) and Bmax is {{bmax}} ({{conf}}% CI {{bmax_low}} to {{bmax_high}}), in the units of your columns.",
+      "if": "one"
+    },
+    {
+      "text": "{{k}} curves were fitted. The lowest Kd, meaning the tightest binding, is for {{lowest}} ({{kd}}).",
+      "unless": "one"
+    },
+    {
+      "text": "At least one Kd lies above the highest concentration tested, so Kd and Bmax are poorly determined.",
+      "if": "outside"
+    },
+    {
+      "text": "The curve explains less than half of the variation, so do not rely on these values.",
+      "if": "poor"
+    }
+  ],
+  "results": [
+    {
+      "text": "Kd = {{kd}} ± {{kd_se}} (SE), Bmax = {{bmax}} ± {{bmax_se}} (SE), R² = {{r2:3}}, n = {{n}}.",
+      "if": "one"
+    },
+    {
+      "text": "{{lowest}}: Kd = {{kd}} ± {{kd_se}} (SE), Bmax = {{bmax}} ± {{bmax_se}} (SE).",
+      "unless": "one"
+    }
+  ],
+  "methods": [
+    {
+      "text": "A one-site binding curve was fitted to {{bound}} against {{ligand}}. Curves were fitted by nonlinear least squares with equal weights."
+    },
+    {
+      "text": "Nonspecific binding was fitted as a straight line through zero.",
+      "if": "total"
+    }
+  ]
+}

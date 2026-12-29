@@ -1,0 +1,92 @@
+{
+  "id": "d49_band_intensity",
+  "number": 49,
+  "name": "Western blot band intensity",
+  "group": "D",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Comparing protein amounts between groups from measured band intensities.",
+  "shape": "One row per biological sample, with the intensity of the target band and of the loading control, for example from ImageJ.",
+  "inputs": [
+    {
+      "key": "target",
+      "label": "Target band intensity",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "loading",
+      "label": "Loading control intensity",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "group",
+      "label": "Group",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "control",
+      "label": "Control group (empty: the first in order)",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Relative protein level"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "bands",
+    "params": {
+      "target": "Target",
+      "loading": "Actin",
+      "group": "Group",
+      "control": "Control"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "In {{top}}, the normalised level is {{fold:2}} times that in {{control}} ({{p:p}}).",
+      "if": "one"
+    },
+    {
+      "text": "{{k_sig}} of {{k}} groups differ from {{control}} after Holm adjustment. The largest change is in {{top}}: {{fold:2}} times {{control}} (adjusted {{p:p}}).",
+      "unless": "one"
+    },
+    {
+      "text": "Not finding a difference is not proof that there is none.",
+      "unless": "significant"
+    }
+  ],
+  "results": [
+    {
+      "text": "{{top}} against {{control}}: mean relative level {{fold:2}}, difference {{diff:2}} ({{conf}}% CI {{ci_low:2}} to {{ci_high:2}}), t({{df:1}}) = {{t:2}}, {{p:p}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Band intensities of {{target}} were divided by {{loading}} and expressed relative to the mean of {{control}}. Groups were compared with {{control}} by Welch's t-test."
+    },
+    {
+      "text": "p values were adjusted by Holm's method.",
+      "unless": "one"
+    }
+  ]
+}

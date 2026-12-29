@@ -1,0 +1,111 @@
+{
+  "id": "d39_dose_response",
+  "number": 39,
+  "name": "Dose-response curve (IC50, EC50)",
+  "group": "D",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Finding the dose that gives half of the full effect.",
+  "shape": "One row per measurement, with the dose itself, not its logarithm. Zero doses are allowed. Add a column naming the compound to fit several curves.",
+  "inputs": [
+    {
+      "key": "dose",
+      "label": "Dose or concentration",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "response",
+      "label": "Response",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "group",
+      "label": "Compound or group (optional)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "shape",
+      "label": "Curve",
+      "type": "select",
+      "default": "4pl",
+      "options": [
+        {
+          "value": "4pl",
+          "label": "Four parameters: free ends and slope"
+        },
+        {
+          "value": "3pl",
+          "label": "Three parameters: slope fixed at 1"
+        },
+        {
+          "value": "norm",
+          "label": "Ends fixed at 0 and 100, for normalised responses"
+        }
+      ]
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Dose-response curve"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "ryegrass",
+    "params": {
+      "dose": "Concentration",
+      "response": "Root length",
+      "shape": "4pl"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The {{kind}} is {{ec50}} ({{conf}}% CI {{ci_low}} to {{ci_high}}), in the units of {{dose}}.",
+      "if": "one"
+    },
+    {
+      "text": "{{k}} curves were fitted. The lowest midpoint is for {{lowest}} ({{ec50}}), so it is the most potent here.",
+      "unless": "one"
+    },
+    {
+      "text": "At least one midpoint lies outside the doses tested, so it is an extrapolation and should not be reported as measured.",
+      "if": "outside"
+    },
+    {
+      "text": "The curve explains less than half of the variation, so do not rely on these values.",
+      "if": "poor"
+    }
+  ],
+  "results": [
+    {
+      "text": "{{response}} against {{dose}}: {{kind}} = {{ec50}} ({{conf}}% CI {{ci_low}} to {{ci_high}}), Hill slope {{hill:2}}, bottom {{bottom}}, top {{top}}, R² = {{r2:3}}, n = {{n}}.",
+      "if": "one"
+    },
+    {
+      "text": "Lowest midpoint: {{lowest}}, {{ec50}} ({{conf}}% CI {{ci_low}} to {{ci_high}}).",
+      "unless": "one"
+    }
+  ],
+  "methods": [
+    {
+      "text": "{{response}} was fitted against {{dose}} with a {{shape}} logistic curve. Curves were fitted by nonlinear least squares with equal weights. The confidence interval of the midpoint was calculated on the logarithmic scale."
+    }
+  ]
+}

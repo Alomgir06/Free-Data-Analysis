@@ -1,0 +1,114 @@
+{
+  "id": "d43_standard_curve",
+  "number": 43,
+  "name": "Standard curve and ELISA (4PL)",
+  "group": "D",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Turning absorbance or signal readings into concentrations with a standard curve.",
+  "shape": "Put standards and unknown samples in one table. Standards have a known concentration; leave the concentration empty for unknown samples.",
+  "inputs": [
+    {
+      "key": "conc",
+      "label": "Known concentration (empty for unknown samples)",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "signal",
+      "label": "Signal, such as absorbance",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "sample",
+      "label": "Sample name (optional)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "dilution",
+      "label": "Dilution factor of the sample (optional)",
+      "type": "column",
+      "kind": "numeric",
+      "optional": true
+    },
+    {
+      "key": "model",
+      "label": "Curve",
+      "type": "select",
+      "default": "4pl",
+      "options": [
+        {
+          "value": "4pl",
+          "label": "Four-parameter logistic (4PL)"
+        },
+        {
+          "value": "linear",
+          "label": "Straight line"
+        }
+      ]
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Standard curve"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "elisa",
+    "params": {
+      "conc": "Concentration",
+      "signal": "Absorbance",
+      "sample": "Sample",
+      "dilution": "Dilution",
+      "model": "4pl"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The standard curve accounts for {{r2_pct:1}}% of the variation in the standards."
+    },
+    {
+      "text": "{{found}} of {{unknowns}} unknown readings fall inside the range of the standards.",
+      "if": "unknowns"
+    },
+    {
+      "text": "Readings outside the range of the standards are marked. Dilute or concentrate those samples and measure them again.",
+      "if": "outside"
+    },
+    {
+      "text": "The curve explains less than half of the variation, so do not rely on these values.",
+      "if": "poor"
+    }
+  ],
+  "results": [
+    {
+      "text": "Standard curve ({{model}}): R² = {{r2:4}}, residual SD = {{s}}, {{n}} standards; {{unknowns}} unknown readings."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Concentrations were read from a {{model}} standard curve fitted to {{signal}} by least squares with equal weights."
+    },
+    {
+      "text": "Results were multiplied by the dilution factor.",
+      "if": "diluted"
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "id": "d47_growth_curve",
+  "number": 47,
+  "name": "Growth curve (logistic, Gompertz)",
+  "group": "D",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Describing how a culture or organism grows over time: rate, doubling time and maximum.",
+  "shape": "One row per measurement: time and size, such as optical density with the blank removed.",
+  "inputs": [
+    {
+      "key": "time",
+      "label": "Time",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "size",
+      "label": "Size, such as optical density",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "model",
+      "label": "Curve",
+      "type": "select",
+      "default": "best",
+      "options": [
+        {
+          "value": "best",
+          "label": "Compare both"
+        },
+        {
+          "value": "Logistic",
+          "label": "Logistic"
+        },
+        {
+          "value": "Gompertz",
+          "label": "Gompertz"
+        }
+      ]
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Growth curve",
+    "Residuals"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "growth",
+    "params": {
+      "time": "Hours",
+      "size": "OD600",
+      "model": "best"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "Growth levels off at {{max}} ({{conf}}% CI {{max_low}} to {{max_high}}) and is fastest at time {{mid}}."
+    },
+    {
+      "text": "In the early phase, the size doubles about every {{double}} units of {{time}}.",
+      "if": "logistic"
+    },
+    {
+      "text": "The two curves fit almost equally well (AICc difference below 2), so these data do not settle which one is right.",
+      "if": "close"
+    },
+    {
+      "text": "The curve explains less than half of the variation, so do not rely on these values.",
+      "if": "poor"
+    }
+  ],
+  "results": [
+    {
+      "text": "{{model}} curve: maximum {{max}}, rate k = {{k}}, fastest growth {{mu}} per unit of {{time}} at {{mid}}, lag {{lag}}; R² = {{r2:3}}, n = {{n}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "A {{model}} growth curve was fitted to {{size}} against {{time}}. Curves were fitted by nonlinear least squares with equal weights."
+    },
+    {
+      "text": "The logistic and Gompertz curves were compared by AICc.",
+      "if": "compared"
+    },
+    {
+      "text": "The lag is where the steepest tangent meets zero."
+    }
+  ]
+}

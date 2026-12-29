@@ -1,0 +1,129 @@
+{
+  "id": "d50_field_trial",
+  "number": 50,
+  "name": "RCBD and split-plot ANOVA (LSD, DMRT)",
+  "group": "D",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Analysing a field trial laid out in blocks, with one treatment or a split plot.",
+  "shape": "One row per plot: block, treatment and yield. For a split plot, also name the sub-plot treatment. Every combination must occur exactly once in every block.",
+  "inputs": [
+    {
+      "key": "value",
+      "label": "Measured value, such as yield",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "block",
+      "label": "Block or replication",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "treatment",
+      "label": "Treatment (main plot in a split plot)",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "sub",
+      "label": "Sub-plot treatment (only for a split plot)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "method",
+      "label": "Comparison of means",
+      "type": "select",
+      "default": "lsd",
+      "options": [
+        {
+          "value": "lsd",
+          "label": "LSD"
+        },
+        {
+          "value": "duncan",
+          "label": "Duncan's multiple range test (DMRT)"
+        },
+        {
+          "value": "tukey",
+          "label": "Tukey's HSD"
+        }
+      ]
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Means with letters"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "oats",
+    "params": {
+      "value": "Yield",
+      "block": "Block",
+      "treatment": "Variety",
+      "sub": "Nitrogen",
+      "method": "lsd"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The treatments differ ({{p:p}}).",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show a clear difference between the levels of {{treatment}} ({{p:p}}). Not finding one is not proof that there is none.",
+      "unless": "significant"
+    },
+    {
+      "text": "{{sub}} has an effect ({{p_sub:p}}).",
+      "if": "sub_significant"
+    },
+    {
+      "text": "The effect of {{sub}} depends on {{treatment}} (interaction {{p_int:p}}), so compare the combinations rather than the separate means.",
+      "if": "interaction"
+    },
+    {
+      "text": "Means that share a letter are not clearly different."
+    }
+  ],
+  "results": [
+    {
+      "text": "{{treatment}}: F({{df1}}, {{df2}}) = {{F:2}}, {{p:p}}; CV = {{cv:1}}%."
+    },
+    {
+      "text": "{{sub}}: F({{df1_sub}}, {{df2_sub}}) = {{F_sub:2}}, {{p_sub:p}}; interaction F({{df1_int}}, {{df2_sub}}) = {{F_int:2}}, {{p_int:p}}; sub-plot CV = {{cv_sub:1}}%.",
+      "if": "split"
+    }
+  ],
+  "methods": [
+    {
+      "text": "{{value}} was analysed as a randomised complete block design with {{blocks}} blocks.",
+      "unless": "split"
+    },
+    {
+      "text": "{{value}} was analysed as a split-plot design with {{blocks}} blocks, {{treatment}} in the main plots and {{sub}} in the sub-plots; main-plot effects were tested against the main-plot error.",
+      "if": "split"
+    },
+    {
+      "text": "Means were compared by {{method}} at a level of {{alpha}}."
+    }
+  ]
+}

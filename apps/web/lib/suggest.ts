@@ -8,8 +8,8 @@ const has = (q: string, words: string[]) => words.some((w) => (/^[a-z]/i.test(w)
 /** Row numbers and names: every value is different, so they are neither measurements nor groups. */
 const isId = (c: Column) => c.levels === c.n && c.n > 2 && (c.kind === "category" || (c.integer && /(^|[^a-z])(id|no|nr|number|serial|sl|index|subject|sample|patient)([^a-z]|$)/i.test(c.name)));
 const LATER: [string[], string][] = [
-  [["ic50", "ec50", "dose.?response"], "dose-response"], [["surviv", "kaplan"], "kaplan"], [["pca", "principal comp"], "pca (score"], [["cronbach", "reliab"], "cronbach"],
-  [["qpcr", "ct value", "ΔΔct"], "qpcr relative"], [["roc", "auc"], "roc curve"], [["cluster"], "clustering"], [["elisa", "standard curve"], "elisa"], [["deseq", "rna-?seq", "differential expression"], "deseq2"], [["rmsf"], "rmsf"], [["hydrogen bond"], "hydrogen"],
+  [["surviv", "kaplan"], "kaplan"], [["pca", "principal comp"], "pca (score"], [["cronbach", "reliab"], "cronbach"],
+  [["roc", "auc"], "roc curve"], [["cluster"], "clustering"], [["deseq", "rna-?seq", "differential expression"], "deseq2"], [["rmsf"], "rmsf"], [["hydrogen bond"], "hydrogen"],
 ];
 
 /** Suggestions from fixed rules, made in the browser. Used when AI is off, and nothing is sent anywhere. */
@@ -37,12 +37,30 @@ export function suggest(question: string, columns: Column[]): Advice {
   if (has(q, ["normal"])) checks();
   if (has(q, ["equal varian", "homogen", "levene"])) add("a04_equal_variance", "Checks whether the groups have a similar spread.", yg);
   if (has(q, ["transform", "log ", "skew", "normali[sz]ation", "z-?score"])) add("a07_transform", "Rescales a column, for example with a logarithm.", y ? { value: y.name } : {});
+  // Laboratory and field work: the words are specific, so they are matched first.
+  const like = (...w: string[]) => usable.find((c) => c.kind === "numeric" && has(c.name.toLowerCase(), w))?.name;
+  const fill = (o: Record<string, string | undefined>): Params => Object.fromEntries(Object.entries(o).filter(([, v]) => v)) as Params;
+  const dose = like("dose", "conc"), od = like("abs", "^od", "signal", "viab");
+  if (has(q, ["mtt", "viab", "cytotox", "cell surviv", "কোষ"])) add("d46_cell_viability", "Turns absorbances into percent viability and an IC50.", fill({ dose, signal: od }));
+  if (has(q, ["ic50", "ec50", "ed50", "dose.?response"])) add("d39_dose_response", "Finds the dose that gives half of the full effect.", fill({ dose }));
+  if (has(q, ["elisa", "standard curve", "unknown (sample|conc)"])) add("d43_standard_curve", "Reads concentrations of unknown samples from a standard curve.", fill({ conc: like("conc"), signal: od }));
+  if (has(q, ["primer efficien", "dilution series"])) add("d45_primer_efficiency", "Checks how well a primer pair amplifies.");
+  if (has(q, ["qpcr", "rt-?pcr", "ct value", "ΔΔct", "δδct", "ddct", "fold change", "gene expression"]) && !has(q, ["rna-?seq"])) add("d44_qpcr_ddct", "Compares gene expression between groups from Ct values.", g ? { group: g.name } : {});
+  if (has(q, ["inhibitor", "(^|[^a-z])ki([^a-z]|$)", "enzyme inhib"])) add("d41_enzyme_inhibition", "Finds Ki and the type of inhibition.");
+  if (has(q, ["michaelis", "vmax", "(^|[^a-z])km([^a-z]|$)", "enzyme kinetic"])) add("d40_michaelis_menten", "Finds Km and Vmax from reaction rates.");
+  if (has(q, ["bmax", "(^|[^a-z])kd([^a-z]|$)", "saturation binding", "ligand binding"])) add("d42_saturation_binding", "Finds Kd and Bmax from a binding experiment.");
+  if (has(q, ["western", "blot", "band intens", "densitometr"])) add("d49_band_intensity", "Compares protein levels after dividing by the loading control.", g ? { group: g.name } : {});
+  if (has(q, ["growth curve", "growth rate", "doubling", "gompertz"])) add("d47_growth_curve", "Finds the growth rate, doubling time and maximum.", fill({ time: like("time", "hour", "day", "age"), size: like("^od", "size", "weight", "density") }));
+  if (has(q, ["rcbd", "block design", "split.?plot", "dmrt", "duncan", "(^|[^a-z])lsd([^a-z]|$)", "field trial", "ব্লক"])) add("d50_field_trial", "Analyses a field trial in blocks and compares the treatment means with letters.", fill({ block: usable.find((c) => has(c.name.toLowerCase(), ["block", "^rep"]))?.name }));
+  if (has(q, ["ordinal", "multinomial", "ordered categor", "likert.*regress"])) add("c33_ordinal_multinomial", "Relates an outcome with three or more categories to predictors.");
+  if (has(q, ["poisson", "negative binomial", "count data", "count regress", "rate ratio"])) add("c34_count_regression", "Relates a count to one or more predictors.");
+  if (has(q, ["nonlinear", "non-linear", "curve fit", "exponential", "half.?life", "decay"])) add("c35_nonlinear_fit", "Fits a curve such as decay, growth or a rise to a plateau.", values.length > 1 ? { x: values[0].name, y: values[1].name } : {});
   const xy: Params = values.length > 1 ? { x: values[0].name, y: values[1].name } : {};
   const isTwo = (c: Column) => c.levels === 2;
-  if (has(q, ["logistic", "odds"]) || (has(q, ["regress", "predict", "রিগ্রেশন"]) && usable.some((c) => isTwo(c) && named(c) === 0))) {
+  if (picks.length === 0 && has(q, ["logistic", "odds"]) || picks.length === 0 && (has(q, ["regress", "predict", "রিগ্রেশন"]) && usable.some((c) => isTwo(c) && named(c) === 0))) {
     const o = usable.filter(isTwo)[0];
     add("c32_logistic", "Relates a yes/no outcome to one or more predictors.", o ? { y: o.name } : {});
-  } else if (has(q, ["regress", "predict", "রিগ্রেশন"])) {
+  } else if (picks.length === 0 && has(q, ["regress", "predict", "রিগ্রেশন"])) {
     add("c29_simple_regression", "One numeric outcome and one numeric predictor. Choose which is which.");
     add("c30_multiple_regression", "One numeric outcome and several predictors together.");
     add("c31_hierarchical_regression", "Tests whether extra predictors explain more.");

@@ -8,6 +8,8 @@ ROOT = "/repo"
 LOOSE = {"b22_dunnett": 1e-3,   # both sides integrate a multivariate t numerically
          "a07_boxcox": 1e-4,    # iterative maximum search
          "a08_t2": 1e-5, "a08_t1": 1e-5, "a08_anova": 1e-4, "a08_r": 1e-4, "a08_prop": 1e-4,  # R's root-finder tolerance
+         "c33": 2e-4, "c33_multinomial": 2e-4,  # R's polr and multinom stop at a looser optimum and differentiate numerically
+         "d50_duncan": 2e-4, "d50_tukey": 2e-4,  # R's qtukey is accurate to about four digits
          "b24_fisher": 2e-4, "b12_exact": 1e-6}
 ABS = {"b22_tukey": 1e-10}  # p near 1e-9: beyond the accuracy of either ptukey routine
 cases = json.load(open(f"{ROOT}/validation/cases.json"))

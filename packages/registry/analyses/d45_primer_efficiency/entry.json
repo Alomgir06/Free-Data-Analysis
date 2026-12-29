@@ -1,0 +1,91 @@
+{
+  "id": "d45_primer_efficiency",
+  "number": 45,
+  "name": "qPCR primer efficiency",
+  "group": "D",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Checking how well a primer pair amplifies, from a dilution series.",
+  "shape": "One row per well: relative amount of template (for example 1, 0.1, 0.01) and Ct. Add a column naming the primer to test several.",
+  "inputs": [
+    {
+      "key": "amount",
+      "label": "Template amount or dilution",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "ct",
+      "label": "Ct",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "group",
+      "label": "Primer (optional)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Dilution series"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "dilution",
+    "params": {
+      "amount": "Amount",
+      "ct": "Ct",
+      "group": "Primer"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The primer efficiency is {{eff:1}}% ({{conf}}% CI {{ci_low:1}} to {{ci_high:1}}%).",
+      "if": "one"
+    },
+    {
+      "text": "{{ok}} of {{k}} primers have an efficiency between 90 and 110%.",
+      "unless": "one"
+    },
+    {
+      "text": "Every efficiency lies in the usual range of 90 to 110%.",
+      "if": "good"
+    },
+    {
+      "text": "An efficiency outside 90 to 110% suggests poor primers, inhibitors or pipetting errors.",
+      "unless": "good"
+    }
+  ],
+  "results": [
+    {
+      "text": "Slope {{slope:3}}, efficiency {{eff:1}}% ({{conf}}% CI {{ci_low:1}} to {{ci_high:1}}%), R² = {{r2:4}}, n = {{n}}.",
+      "if": "one"
+    },
+    {
+      "text": "Efficiencies: {{list}}.",
+      "unless": "one"
+    }
+  ],
+  "methods": [
+    {
+      "text": "Ct was regressed on the base-10 logarithm of the template amount, and efficiency was calculated as 10^(-1/slope) - 1."
+    }
+  ]
+}

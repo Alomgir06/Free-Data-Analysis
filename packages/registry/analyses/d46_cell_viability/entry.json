@@ -1,0 +1,100 @@
+{
+  "id": "d46_cell_viability",
+  "number": 46,
+  "name": "Cell viability (MTT)",
+  "group": "D",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Turning MTT or similar absorbances into percent viability and an IC50.",
+  "shape": "One row per well: dose and absorbance. Untreated control wells have dose 0.",
+  "inputs": [
+    {
+      "key": "dose",
+      "label": "Dose (0 for untreated control)",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "signal",
+      "label": "Absorbance",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "blank",
+      "label": "Absorbance of the blank, to subtract",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 1000
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Viability curve",
+    "Viability at each dose"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "mtt",
+    "params": {
+      "dose": "Dose",
+      "signal": "Absorbance",
+      "blank": 0.08
+    }
+  },
+  "interpretation": [
+    {
+      "text": "Half of the cells remain viable at a dose of {{ic50}} ({{conf}}% CI {{ci_low}} to {{ci_high}}).",
+      "if": "reached"
+    },
+    {
+      "text": "The fitted curve does not cross 50% viability in the doses tested, so no IC50 is given.",
+      "unless": "reached"
+    },
+    {
+      "text": "{{k_sig}} of {{k}} doses differ from the untreated control after Holm adjustment."
+    },
+    {
+      "text": "The curve explains less than half of the variation, so do not rely on these values.",
+      "if": "poor"
+    }
+  ],
+  "results": [
+    {
+      "text": "IC50 = {{ic50}} ({{conf}}% CI {{ci_low}} to {{ci_high}}), Hill slope {{hill:2}}, R² = {{r2:3}}, n = {{n}} wells.",
+      "if": "reached"
+    },
+    {
+      "text": "Lowest mean viability {{least:1}}% at dose {{least_dose}}; n = {{n}} wells.",
+      "unless": "reached"
+    }
+  ],
+  "methods": [
+    {
+      "text": "Viability was calculated as a percentage of the mean of the untreated wells after subtracting a blank of {{blank}}. A four-parameter logistic curve was fitted by least squares, and the IC50 is the dose at 50% viability.",
+      "if": "reached"
+    },
+    {
+      "text": "Viability was calculated as a percentage of the mean of the untreated wells after subtracting a blank of {{blank}}.",
+      "unless": "reached"
+    },
+    {
+      "text": "Doses were compared with the control by Welch's t-test with Holm's adjustment."
+    }
+  ]
+}

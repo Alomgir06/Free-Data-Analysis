@@ -1,0 +1,113 @@
+{
+  "id": "c34_count_regression",
+  "number": 34,
+  "name": "Poisson and negative binomial regression",
+  "group": "C",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Relating a count, such as breaks per loom or number of colonies, to one or more predictors.",
+  "shape": "One row per observation. The outcome holds whole numbers from zero up.",
+  "inputs": [
+    {
+      "key": "y",
+      "label": "Count",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "predictors",
+      "label": "Predictors",
+      "type": "columns",
+      "kind": "any"
+    },
+    {
+      "key": "model",
+      "label": "Model",
+      "type": "select",
+      "default": "poisson",
+      "options": [
+        {
+          "value": "poisson",
+          "label": "Poisson"
+        },
+        {
+          "value": "negbin",
+          "label": "Negative binomial: counts more variable than Poisson allows"
+        }
+      ]
+    },
+    {
+      "key": "exposure",
+      "label": "Exposure, such as time or area (optional)",
+      "type": "column",
+      "kind": "numeric",
+      "optional": true
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Rate ratios",
+    "Observed and expected counts"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "breaks",
+    "params": {
+      "y": "Breaks",
+      "predictors": [
+        "Wool",
+        "Tension"
+      ],
+      "model": "negbin"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "Together, the predictors are related to {{y}} ({{p:p}}).",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show a clear relation between the predictors and {{y}} ({{p:p}}). Not finding one is not proof that there is none.",
+      "unless": "significant"
+    },
+    {
+      "text": "A rate ratio of 2 means twice the expected count, with the other predictors held constant."
+    },
+    {
+      "text": "The counts vary more than a Poisson model allows, so its p values are too small. Use the negative binomial model.",
+      "if": "over"
+    },
+    {
+      "text": "An association does not show that one causes the other.",
+      "if": "significant"
+    }
+  ],
+  "results": [
+    {
+      "text": "Regression of {{y}} on {{predictors}} ({{model}}): likelihood ratio χ²({{df}}) = {{chi2:2}}, {{p:p}}, AIC = {{aic:1}}, n = {{n}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "{{y}} was modelled by {{model}} regression with a log link on {{predictors}}, fitted by maximum likelihood."
+    },
+    {
+      "text": "The logarithm of {{exposure}} was used as an offset.",
+      "if": "offset"
+    }
+  ]
+}

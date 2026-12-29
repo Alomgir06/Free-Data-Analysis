@@ -1,0 +1,116 @@
+{
+  "id": "d44_qpcr_ddct",
+  "number": 44,
+  "name": "qPCR relative expression (ΔΔCt)",
+  "group": "D",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Comparing the expression of a gene between groups with qPCR.",
+  "shape": "One row per biological sample, with the Ct of the target gene and of one or more reference genes. Average technical repeats first.",
+  "inputs": [
+    {
+      "key": "target",
+      "label": "Ct of the target gene",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "refs",
+      "label": "Ct of the reference gene or genes",
+      "type": "columns",
+      "kind": "numeric"
+    },
+    {
+      "key": "group",
+      "label": "Group",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "control",
+      "label": "Control group (empty: the first in order)",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "eff_target",
+      "label": "Primer efficiency of the target gene, %",
+      "type": "number",
+      "default": 100,
+      "min": 50,
+      "max": 130
+    },
+    {
+      "key": "eff_ref",
+      "label": "Primer efficiency of the reference genes, %",
+      "type": "number",
+      "default": 100,
+      "min": 50,
+      "max": 130
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Fold change",
+    "ΔCt of every sample"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "qpcr",
+    "params": {
+      "target": "Target Ct",
+      "refs": [
+        "GAPDH Ct",
+        "ACTB Ct"
+      ],
+      "group": "Group",
+      "control": "Control"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "In {{top}}, expression is {{fold:2}} times that in {{control}} ({{conf}}% CI {{ci_low:2}} to {{ci_high:2}}, {{p:p}}).",
+      "if": "one"
+    },
+    {
+      "text": "{{k_sig}} of {{k}} groups differ from {{control}} after Holm adjustment. The largest change is in {{top}}: {{fold:2}} times {{control}} (adjusted {{p:p}}).",
+      "unless": "one"
+    },
+    {
+      "text": "Not finding a difference is not proof that there is none.",
+      "unless": "significant"
+    }
+  ],
+  "results": [
+    {
+      "text": "{{top}} against {{control}}: ΔΔCt = {{ddct:2}}, fold change {{fold:2}} ({{conf}}% CI {{ci_low:2}} to {{ci_high:2}}), t({{df:1}}) = {{t:2}}, {{p:p}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Expression of {{target}} was normalised to the mean Ct of {{refs}}, and fold changes against {{control}} were calculated by the 2^-ΔΔCt method. Statistics were done on ΔCt values with Welch's t-test."
+    },
+    {
+      "text": "p values were adjusted by Holm's method.",
+      "unless": "one"
+    },
+    {
+      "text": "Ct values were corrected for primer efficiencies of {{eff_target}}% and {{eff_ref}}%.",
+      "if": "corrected"
+    }
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "id": "d40_michaelis_menten",
+  "number": 40,
+  "name": "Michaelis-Menten kinetics (Km, Vmax)",
+  "group": "D",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Finding Km and Vmax from reaction rates at different substrate concentrations.",
+  "shape": "One row per measurement: substrate concentration and initial rate. Add a column naming the enzyme or condition to fit several curves.",
+  "inputs": [
+    {
+      "key": "substrate",
+      "label": "Substrate concentration",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "rate",
+      "label": "Initial rate",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "group",
+      "label": "Enzyme or condition (optional)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Michaelis-Menten curve",
+    "Lineweaver-Burk plot"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "puromycin",
+    "params": {
+      "substrate": "Concentration",
+      "rate": "Rate",
+      "group": "State"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "Km is {{km}} ({{conf}}% CI {{km_low}} to {{km_high}}) and Vmax is {{vmax}} ({{conf}}% CI {{vmax_low}} to {{vmax_high}}), in the units of your columns.",
+      "if": "one"
+    },
+    {
+      "text": "{{k}} curves were fitted. The lowest Km is for {{lowest}} ({{km}}).",
+      "unless": "one"
+    },
+    {
+      "text": "At least one Km lies above the highest substrate concentration tested, so Km and Vmax are poorly determined.",
+      "if": "outside"
+    },
+    {
+      "text": "The curve explains less than half of the variation, so do not rely on these values.",
+      "if": "poor"
+    }
+  ],
+  "results": [
+    {
+      "text": "Km = {{km}} ± {{km_se}} (SE), Vmax = {{vmax}} ± {{vmax_se}} (SE), R² = {{r2:3}}, n = {{n}}.",
+      "if": "one"
+    },
+    {
+      "text": "{{lowest}}: Km = {{km}} ± {{km_se}} (SE), Vmax = {{vmax}} ± {{vmax_se}} (SE).",
+      "unless": "one"
+    }
+  ],
+  "methods": [
+    {
+      "text": "Km and Vmax were estimated by fitting the Michaelis-Menten equation directly to {{rate}} against {{substrate}}. Curves were fitted by nonlinear least squares with equal weights."
+    }
+  ]
+}

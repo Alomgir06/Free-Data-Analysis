@@ -1,0 +1,119 @@
+{
+  "id": "c35_nonlinear_fit",
+  "number": 35,
+  "name": "Nonlinear curve fitting",
+  "group": "C",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Describing a curved relation between two numeric variables, such as decay, growth or a rise to a plateau.",
+  "shape": "One row per observation.",
+  "inputs": [
+    {
+      "key": "x",
+      "label": "x values",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "y",
+      "label": "y values",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "model",
+      "label": "Curve",
+      "type": "select",
+      "default": "One-phase rise",
+      "options": [
+        {
+          "value": "Exponential decay",
+          "label": "Exponential decay to a plateau"
+        },
+        {
+          "value": "Exponential growth",
+          "label": "Exponential growth"
+        },
+        {
+          "value": "One-phase rise",
+          "label": "One-phase rise from zero to a plateau"
+        },
+        {
+          "value": "Logistic",
+          "label": "Logistic (S-shaped)"
+        },
+        {
+          "value": "Gompertz",
+          "label": "Gompertz (S-shaped, uneven)"
+        },
+        {
+          "value": "Power",
+          "label": "Power curve"
+        },
+        {
+          "value": "best",
+          "label": "Compare all of these"
+        }
+      ]
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Fitted curve",
+    "Residuals"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "bod",
+    "params": {
+      "x": "Time",
+      "y": "Demand",
+      "model": "One-phase rise"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The {{model}} curve accounts for {{r2_pct:1}}% of the variation in {{y}}."
+    },
+    {
+      "text": "Of the curves compared, this one had the lowest AICc. That does not prove it is the true mechanism.",
+      "if": "compared"
+    },
+    {
+      "text": "Choose the curve for a scientific reason, not only because it fits closely.",
+      "unless": "compared"
+    },
+    {
+      "text": "The curve explains less than half of the variation, so do not rely on these values.",
+      "if": "poor"
+    }
+  ],
+  "results": [
+    {
+      "text": "{{y}} against {{x}}, {{model}} curve: {{values}}; R² = {{r2:3}}, residual SD = {{s}}, n = {{n}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "A {{model}} curve, {{equation}}, was fitted to {{y}} against {{x}} by nonlinear least squares with equal weights."
+    },
+    {
+      "text": "The curve was chosen among several by the lowest AICc.",
+      "if": "compared"
+    }
+  ]
+}

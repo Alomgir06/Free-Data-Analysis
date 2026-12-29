@@ -1,0 +1,119 @@
+{
+  "id": "d41_enzyme_inhibition",
+  "number": 41,
+  "name": "Enzyme inhibition (Ki and type)",
+  "group": "D",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Finding how strongly an inhibitor acts on an enzyme and which type of inhibition fits best.",
+  "shape": "One row per measurement: substrate concentration, inhibitor concentration (0 for none) and initial rate.",
+  "inputs": [
+    {
+      "key": "substrate",
+      "label": "Substrate concentration",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "inhibitor",
+      "label": "Inhibitor concentration",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "rate",
+      "label": "Initial rate",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "model",
+      "label": "Type of inhibition",
+      "type": "select",
+      "default": "best",
+      "options": [
+        {
+          "value": "best",
+          "label": "Compare all four types"
+        },
+        {
+          "value": "Competitive",
+          "label": "Competitive"
+        },
+        {
+          "value": "Uncompetitive",
+          "label": "Uncompetitive"
+        },
+        {
+          "value": "Noncompetitive",
+          "label": "Noncompetitive"
+        },
+        {
+          "value": "Mixed",
+          "label": "Mixed"
+        }
+      ]
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Rate curves at each inhibitor concentration",
+    "Lineweaver-Burk plot"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "inhibition",
+    "params": {
+      "substrate": "Substrate",
+      "inhibitor": "Inhibitor",
+      "rate": "Rate",
+      "model": "best"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "{{model}} inhibition fits these data best of the four types compared, with Ki = {{ki}} ({{conf}}% CI {{ki_low}} to {{ki_high}}).",
+      "if": "compared"
+    },
+    {
+      "text": "With {{model}} inhibition assumed, Ki = {{ki}} ({{conf}}% CI {{ki_low}} to {{ki_high}}).",
+      "unless": "compared"
+    },
+    {
+      "text": "The second-best type is nearly as good (AICc difference below 2), so these data do not settle the type of inhibition.",
+      "if": "close"
+    },
+    {
+      "text": "The curve explains less than half of the variation, so do not rely on these values.",
+      "if": "poor"
+    }
+  ],
+  "results": [
+    {
+      "text": "{{model}} inhibition: Ki = {{ki}} ± {{ki_se}} (SE), Km = {{km}}, Vmax = {{vmax}}, R² = {{r2:3}}, n = {{n}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "The {{model}} inhibition equation was fitted to all rates together. Curves were fitted by nonlinear least squares with equal weights."
+    },
+    {
+      "text": "Four types of inhibition were compared by AICc.",
+      "if": "compared"
+    }
+  ]
+}

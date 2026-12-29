@@ -57,6 +57,19 @@ def coefficients(fit, X, a, stat="t"):
                          stat: np.asarray(fit.tvalues), "p": np.asarray(fit.pvalues), "CI low": ci[:, 0], "CI high": ci[:, 1]})
 
 
+def plain_log(axis, span):
+    """Plain numbers on a log axis: the default powers of ten are formulas, which the figure editor shows as typed."""
+    axis.set_major_locator(LogLocator(subs=(1, 2, 5) if span < 50 else (1,)))
+    axis.set_major_formatter(StrMethodFormatter("{x:g}"))
+    axis.set_minor_locator(NullLocator())
+
+
+def labels(s):
+    """Category names as text, with whole numbers written without a decimal point."""
+    whole = pd.api.types.is_numeric_dtype(s) and not pd.api.types.is_bool_dtype(s) and (s % 1 == 0).all()
+    return s.astype(int).astype(str) if whole else s.astype(str)
+
+
 def scatter(x, y, xlabel, ylabel, line=None):
     fig, ax = theme.new()
     ax.scatter(x, y, s=18, color=theme.COLORS[0], linewidths=0, alpha=0.8)
@@ -83,11 +96,7 @@ def forest(labels, mid, lo, hi, xlabel, zero=0.0, log=False):
     ax.axvline(zero, color="black", linewidth=0.8, linestyle="--")
     if log:
         ax.set_xscale("log")
-        # Plain numbers: the default powers of ten are formulas, which the figure editor shows as typed.
-        near = hi.max() / lo.min() < 50
-        ax.xaxis.set_major_locator(LogLocator(subs=(1, 2, 5) if near else (1,)))
-        ax.xaxis.set_major_formatter(StrMethodFormatter("{x:g}"))
-        ax.xaxis.set_minor_locator(NullLocator())
+        plain_log(ax.xaxis, hi.max() / lo.min())
     ax.set_yticks(at, labels)
     ax.set_ylim(-0.6, len(labels) - 0.4)
     ax.set_xlabel(xlabel)

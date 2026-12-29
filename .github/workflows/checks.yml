@@ -13,7 +13,7 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npx eslint .
-      - run: node --test ../../validation/assist.test.mts
+      - run: node --test ../../validation/assist.test.mts ../../validation/easy.test.mts
   compare-with-r:
     runs-on: ubuntu-latest
     strategy: { matrix: { part: [1/2, 2/2] } }
@@ -24,3 +24,4 @@ jobs:
       - run: npm ci --prefix apps/web
       - run: node scripts/pyodide-node.mjs validation/compare.py ${{ matrix.part }}
       - run: node scripts/pyodide-node.mjs validation/edits.py ${{ matrix.part }}
+      - run: node scripts/pyodide-node.mjs validation/easy.py

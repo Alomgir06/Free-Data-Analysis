@@ -23,6 +23,8 @@ variables in `.env.example`, placed in `apps/web/.env.local`.
     node scripts/pyodide-node.mjs validation/compare.py
     node scripts/pyodide-node.mjs validation/edits.py      # editing a figure never changes its data
     node --test validation/assist.test.mts                 # the AI cannot state numbers of its own
+    node --test validation/easy.test.mts                   # which test the easy mode chooses, texts in both languages
+    node scripts/pyodide-node.mjs validation/easy.py       # its data checks and the Word report
 
 After changing an analysis or the engine, rebuild the ready-made example results
 with `node scripts/examples.mjs`. The site does not build while one is out of date.

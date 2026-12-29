@@ -1,0 +1,82 @@
+{
+  "id": "i117_rfm",
+  "number": 117,
+  "name": "RFM customer segmentation",
+  "group": "I",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Sorting customers by how recently, how often and how much they buy.",
+  "shape": "One row per purchase, with the customer, the date and the amount.",
+  "inputs": [
+    {
+      "key": "customer",
+      "label": "Customer",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "date",
+      "label": "Date of purchase",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "amount",
+      "label": "Amount",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "today",
+      "label": "Count days up to this date (empty: the day after the last purchase)",
+      "type": "text",
+      "default": ""
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Customers per segment",
+    "Recency and frequency"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "purchases",
+    "params": {
+      "customer": "Customer",
+      "date": "Date",
+      "amount": "Amount"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The {{champions}} customers in the best segment ({{champ_pct:1}}% of all) bring in {{champ_share:1}}% of the money.",
+      "if": "champions"
+    },
+    {
+      "text": "The top fifth of customers by spending bring in {{top20:1}}% of the money."
+    },
+    {
+      "text": "{{risk}} customers used to buy often but have not returned lately. They may be worth contacting first.",
+      "if": "risk"
+    },
+    {
+      "text": "The scores compare customers with each other, not with an outside standard."
+    }
+  ],
+  "results": [
+    {
+      "text": "{{n}} customers with {{orders}} purchases were scored; the median customer bought {{freq}} times, last {{recency}} days ago, and spent {{money}} in total."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Customers were scored from 1 to 5 for recency, frequency and monetary value by fifths of their rank, counting days up to {{today}}, and grouped into segments by their recency and frequency scores."
+    }
+  ]
+}

@@ -70,6 +70,24 @@ export function suggest(question: string, columns: Column[]): Advice {
     add("h88_likert", "Shows the answers to each question as percentages.", scale);
     if (picks.length < 3) { add("h89_reliability", "Checks whether the items of one scale can be added up.", scale); add("h91_efa", "Finds which items belong together.", scale); }
   }
+  // Series over time, economics and business.
+  const time = columns.find((c) => has(c.name.toLowerCase(), ["time", "date", "year", "month", "quarter", "week", "day", "বছর", "মাস", "তারিখ"]))?.name;
+  const run = values.filter((c) => c.name !== time).map((c) => c.name), at: Params = time ? { time } : {}, one: Params = { ...at, ...(run[0] ? { value: run[0] } : {}) }, more: Params = { ...at, ...(run.length > 1 ? { values: run.slice(0, 4) } : {}) };
+  if (has(q, ["difference.in.difference", "(^|[^a-z])did (analysis|regression|estimat|model|method|design)", "diff.in.diff", "policy (effect|impact|change|evaluation)", "নীতির প্রভাব"])) add("i113_did", "Compares the change in a treated group with the change in an untreated one.", at);
+  if (has(q, ["event study", "abnormal return", "announcement"])) add("i114_event_study", "Measures how share prices reacted to an event.", at);
+  if (has(q, ["capm", "sharpe", "(market|stock|share).*beta", "(^|[^a-z])beta of", "(stock|share|portfolio|fund).*(return|risk)", "শেয়ার"])) add("i116_capm", "Measures the risk of shares against the market and their return for that risk.", at);
+  if (has(q, ["financial (ratio|statement|perform|analysis)", "liquidity", "profitab", "return on (equity|assets)", "(^|[^a-z])ro[ea]([^a-z]|$)", "balance sheet", "আর্থিক"])) add("i115_financial_ratios", "Works out profitability, liquidity, debt and growth from yearly accounts.", at);
+  if (has(q, ["(^|[^a-z])rfm([^a-z]|$)", "customer.*(segment|group|value)", "segment.*customer", "ক্রেতা", "গ্রাহক"])) add("i117_rfm", "Sorts customers by how recently, how often and how much they buy.");
+  if (has(q, ["(^|[^a-z])vif([^a-z]|$)", "breusch", "durbin", "heterosced", "heterosked", "autocorrel", "multicollinear", "regression (diagnostic|assumption)", "assumptions? of.*regress"])) add("i118_regression_diagnostics", "Checks whether the assumptions of a linear regression hold.");
+  if (has(q, ["co-?integrat", "johansen", "(^|[^a-z])ardl", "bounds test", "long.run relation"])) add("i107_cointegration", "Tests whether series keep a stable long-run relation.", at);
+  if (has(q, ["vecm", "error.correction"]) || has(q, ["johansen", "co-?integrat"])) add("i108_vecm", "Models a long-run relation and how fast each series returns to it.", more);
+  if (has(q, ["granger", "(^|[^a-z])var model", "vector auto", "impulse resp"])) add("i106_var_granger", "Studies how several series influence each other over time.", more);
+  if (has(q, ["stationar", "unit root", "(^|[^a-z])adf([^a-z]|$)", "kpss", "dickey"])) add("i104_stationarity", "Checks whether a series keeps a stable level.", { ...at, ...(run.length ? { values: run.slice(0, 4) } : {}) });
+  if (has(q, ["s?arimax?([^a-z]|$)", "forecast", "future (value|sale|demand|price)", "পূর্বাভাস"])) add("i105_arima", "Forecasts a series from its own past.", one);
+  if (has(q, ["season(al|ality)?([^a-z]|$)", "decompos", "ঋতু", "মৌসুম"])) add("i103_decomposition", "Splits a series into trend, season and the rest.", one);
+  if (has(q, ["time.?series", "over time", "টাইম সিরিজ", "সময়ের সাথে"]) && !has(q, ["compar", "group", "তুলনা"]) && picks.length === 0) {
+    add("i103_decomposition", "Splits a series into trend, season and the rest.", one); add("i104_stationarity", "Checks whether a series keeps a stable level.", { ...at, ...(run.length ? { values: run.slice(0, 4) } : {}) }); add("i105_arima", "Forecasts a series from its own past.", one);
+  }
   // Many measurements at once, grouping and prediction.
   const all: Params = values.length > 1 ? { values: usable.filter((c) => c.kind === "numeric").map((c) => c.name) } : {}, by = groups.find((c) => c.kind === "category")?.name;
   const target = usable.find((c) => named(c) === 0)?.name ?? by, rest = usable.filter((c) => c.name !== target).map((c) => c.name);

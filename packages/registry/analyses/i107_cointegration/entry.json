@@ -1,0 +1,131 @@
+{
+  "id": "i107_cointegration",
+  "number": 107,
+  "name": "Cointegration (Johansen, ARDL)",
+  "group": "I",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Testing whether series that wander still keep a stable long-run relation.",
+  "shape": "One row per time point, such as a month or year, in equal steps.",
+  "inputs": [
+    {
+      "key": "time",
+      "label": "Date or time (optional: else rows are taken in order)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "y",
+      "label": "Main series (dependent)",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "xs",
+      "label": "Other series",
+      "type": "columns",
+      "kind": "numeric"
+    },
+    {
+      "key": "method",
+      "label": "Method",
+      "type": "select",
+      "default": "johansen",
+      "options": [
+        {
+          "value": "johansen",
+          "label": "Johansen: all series need one difference"
+        },
+        {
+          "value": "ardl",
+          "label": "ARDL bounds test: mix of zero and one difference"
+        }
+      ]
+    },
+    {
+      "key": "lags",
+      "label": "Lags in levels (0: choose by AIC)",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 12
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Series",
+    "Test against its limits"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "denmark",
+    "params": {
+      "time": "Quarter",
+      "y": "LRM",
+      "xs": [
+        "LRY",
+        "IBO",
+        "IDE"
+      ],
+      "method": "johansen",
+      "lags": 2
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The trace test points to {{rank}} long-run relation(s) between the {{k}} series at the 5% level.",
+      "if": "found_j"
+    },
+    {
+      "text": "The trace test finds no long-run relation at the 5% level. Not finding one is not proof that there is none.",
+      "if": "none_j"
+    },
+    {
+      "text": "The trace test finds as many relations as there are series, which means that the series are already stationary; a VAR in levels fits better.",
+      "if": "full"
+    },
+    {
+      "text": "The bounds test points to a long-run relation: F lies above the upper limit.",
+      "if": "found_a"
+    },
+    {
+      "text": "The bounds test finds no long-run relation: F lies below the lower limit. Not finding one is not proof that there is none.",
+      "if": "none_a"
+    },
+    {
+      "text": "The bounds test is undecided: F lies between the two limits. It then depends on whether the series need differencing.",
+      "if": "between"
+    }
+  ],
+  "results": [
+    {
+      "text": "Johansen trace test ({{lags}} lags, n = {{n}}): no relation, trace = {{trace:2}} against a 5% limit of {{limit:2}}; rank {{rank}}.",
+      "unless": "ardl"
+    },
+    {
+      "text": "ARDL({{order}}) bounds test, n = {{n}}: F = {{F:3}} against 5% limits of {{low:2}} and {{high:2}}; speed of adjustment {{speed:3}} per period.",
+      "if": "ardl"
+    }
+  ],
+  "methods": [
+    {
+      "text": "Cointegration was tested by Johansen's method with an unrestricted constant and MacKinnon-Haug-Michelis critical values.",
+      "unless": "ardl"
+    },
+    {
+      "text": "Cointegration was tested with the ARDL bounds test (unrestricted constant, no trend) with asymptotic limits after Kripfganz and Schneider.",
+      "if": "ardl"
+    },
+    {
+      "text": "The number of lags was chosen by AIC.",
+      "if": "auto"
+    }
+  ]
+}

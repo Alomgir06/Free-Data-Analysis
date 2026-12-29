@@ -1,0 +1,160 @@
+{
+  "id": "i105_arima",
+  "number": 105,
+  "name": "ARIMA and SARIMA forecast",
+  "group": "I",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Forecasting a series from its own past.",
+  "shape": "One row per time point, such as a month or year, in equal steps.",
+  "inputs": [
+    {
+      "key": "time",
+      "label": "Date or time (optional: else rows are taken in order)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "value",
+      "label": "Series",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "ahead",
+      "label": "Time points to forecast",
+      "type": "number",
+      "default": 12,
+      "min": 1,
+      "max": 200
+    },
+    {
+      "key": "log",
+      "label": "Model the logarithm (when swings grow with the level)",
+      "type": "checkbox",
+      "default": false
+    },
+    {
+      "key": "choose",
+      "label": "Model order",
+      "type": "select",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Choose by AICc"
+        },
+        {
+          "value": "manual",
+          "label": "I type it"
+        }
+      ]
+    },
+    {
+      "key": "order",
+      "label": "Order p,d,q",
+      "type": "text",
+      "default": "0,1,1",
+      "showIf": {
+        "key": "choose",
+        "values": [
+          "manual"
+        ]
+      }
+    },
+    {
+      "key": "seasonal",
+      "label": "Seasonal order P,D,Q (0,0,0: none)",
+      "type": "text",
+      "default": "0,1,1",
+      "showIf": {
+        "key": "choose",
+        "values": [
+          "manual"
+        ]
+      }
+    },
+    {
+      "key": "period",
+      "label": "Points per season (0: read from the dates; 1: no season)",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 400
+    },
+    {
+      "key": "constant",
+      "label": "Allow a mean or a steady drift",
+      "type": "checkbox",
+      "default": true
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Forecast",
+    "Residual checks"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "airpassengers",
+    "params": {
+      "time": "Month",
+      "value": "Passengers",
+      "ahead": 24,
+      "log": true,
+      "choose": "manual",
+      "order": "0,1,1",
+      "seasonal": "0,1,1",
+      "constant": false
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The model {{model}} expects {{value}} to be {{next}} at {{next_time}} ({{conf}}% interval {{next_low}} to {{next_high}}) and {{end}} at {{end_time}} ({{end_low}} to {{end_high}})."
+    },
+    {
+      "text": "In a trial on the last {{tested}} known points, the forecasts were off by {{mape:1}}% on average, against {{naive:1}}% for simply repeating the last season or value.",
+      "if": "trial"
+    },
+    {
+      "text": "The model did no better than that simple rule, so it adds little here.",
+      "if": "useless"
+    },
+    {
+      "text": "The residuals still hold a pattern ({{lb_p:p}}), so the intervals are probably too narrow.",
+      "if": "pattern"
+    },
+    {
+      "text": "Forecasts assume that the future behaves like the past."
+    }
+  ],
+  "results": [
+    {
+      "text": "{{model}}: log-likelihood = {{loglik:2}}, AIC = {{aic:2}}, BIC = {{bic:2}}, n = {{n}}. Ljung-Box test of the residuals: χ²({{lb_df}}) = {{lb:2}}, {{lb_p:p}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "A {{model}} model was fitted to {{scale}} by exact maximum likelihood."
+    },
+    {
+      "text": "The order was chosen by AICc in a stepwise search, with the number of differences set by the KPSS test and the strength of the season.",
+      "if": "auto"
+    }
+  ]
+}

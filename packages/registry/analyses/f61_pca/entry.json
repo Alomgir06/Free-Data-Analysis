@@ -83,7 +83,7 @@
   ],
   "results": [
     {
-      "text": "PCA of {{k}} variables in {{n}} samples: PC1 explained {{pc1:1}}% and PC2 {{pc2:1}}% of the variance ({{pc12:1}}% together). {{over1}} components had an eigenvalue above the average."
+      "text": "PCA of {{k}} variables in {{n}} samples: PC1 explained {{pc1:1}}% and PC2 {{pc2:1}}% of the variance ({{pc12:1}}% together). Components with an eigenvalue above the average: {{over1}}."
     }
   ],
   "methods": [

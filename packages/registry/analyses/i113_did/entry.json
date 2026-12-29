@@ -1,0 +1,125 @@
+{
+  "id": "i113_did",
+  "number": 113,
+  "name": "Difference-in-differences",
+  "group": "I",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Estimating the effect of a policy or event by comparing the change in a treated group with the change in an untreated one.",
+  "shape": "One row per unit and period, with columns for group and period.",
+  "inputs": [
+    {
+      "key": "y",
+      "label": "Outcome",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "treated",
+      "label": "Group: treated or not",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "yes",
+      "label": "Value that means treated (empty: the last in order)",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "post",
+      "label": "Period: before or after",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "after",
+      "label": "Value that means after (empty: the last in order)",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "controls",
+      "label": "Control variables (optional)",
+      "type": "columns",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "cluster",
+      "label": "Unit, such as shop or district, for clustered errors (optional)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "time",
+      "label": "Time, to check the trends before (optional)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Group means over time"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "policy",
+    "params": {
+      "y": "Sales",
+      "treated": "Region",
+      "yes": "North",
+      "post": "Period",
+      "after": "after",
+      "cluster": "Shop",
+      "time": "Month"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The outcome changed by {{did}} units more in the treated group than in the other one ({{conf}}% CI {{low}} to {{high}}, {{p:p}}).",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show a clear effect: the difference in change is {{did}} ({{conf}}% CI {{low}} to {{high}}, {{p:p}}). Not finding one is not proof that there is none.",
+      "unless": "significant"
+    },
+    {
+      "text": "This is the effect of the treatment only if both groups would have changed alike without it."
+    },
+    {
+      "text": "Before the treatment the groups already moved apart ({{pre_p:p}}), so the estimate should not be read as an effect.",
+      "if": "apart"
+    },
+    {
+      "text": "Before the treatment the data show no clear difference in trend ({{pre_p:p}}), which supports that assumption but does not prove it.",
+      "if": "alike"
+    }
+  ],
+  "results": [
+    {
+      "text": "Difference-in-differences estimate = {{did}} ({{conf}}% CI {{low}} to {{high}}), SE = {{se}}, t = {{t:2}}, {{p:p}}, n = {{n}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "The effect was estimated by a linear regression of {{y}} on group, period and their product, with {{errors}} standard errors."
+    }
+  ]
+}

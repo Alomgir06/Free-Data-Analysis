@@ -1,0 +1,111 @@
+{
+  "id": "i106_var_granger",
+  "number": 106,
+  "name": "VAR and Granger causality",
+  "group": "I",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Studying how several series influence each other over time.",
+  "shape": "One row per time point, such as a month or year, in equal steps.",
+  "inputs": [
+    {
+      "key": "time",
+      "label": "Date or time (optional: else rows are taken in order)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "values",
+      "label": "Series, at least two",
+      "type": "columns",
+      "kind": "numeric"
+    },
+    {
+      "key": "lags",
+      "label": "Lags (0: choose by AIC)",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 12
+    },
+    {
+      "key": "difference",
+      "label": "Use first differences (when the series are not stationary)",
+      "type": "checkbox",
+      "default": false
+    },
+    {
+      "key": "ahead",
+      "label": "Steps ahead for responses",
+      "type": "number",
+      "default": 10,
+      "min": 1,
+      "max": 40
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Impulse responses",
+    "Share of forecast variance"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "canada",
+    "params": {
+      "time": "Quarter",
+      "values": [
+        "prod",
+        "e",
+        "U"
+      ],
+      "lags": 2,
+      "difference": false
+    }
+  },
+  "interpretation": [
+    {
+      "text": "Past values that help to predict another series: {{links}}.",
+      "if": "any"
+    },
+    {
+      "text": "No series clearly helps to predict another one. Not finding one is not proof that there is none.",
+      "unless": "any"
+    },
+    {
+      "text": "Granger causality means that one series improves the forecast of another. It does not show a real cause."
+    },
+    {
+      "text": "The model is not stable (largest root {{root:3}}), so its results are not reliable. Try first differences.",
+      "unless": "stable"
+    }
+  ],
+  "results": [
+    {
+      "text": "VAR({{lags}}) with {{k}} series and {{n}} usable time points, largest root {{root:3}}. Granger causality (Holm-adjusted p < {{level}}): {{links}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "A vector autoregression with {{lags}} lags and a constant was fitted to {{form}} by least squares. Granger causality was tested with F tests, adjusted by Holm's method, and impulse responses were orthogonalised in the order {{ordered}}."
+    },
+    {
+      "text": "The number of lags was chosen by AIC.",
+      "if": "auto"
+    }
+  ]
+}

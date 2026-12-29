@@ -11,6 +11,9 @@ LOOSE = {"b22_dunnett": 1e-3,   # both sides integrate a multivariate t numerica
          "c33": 2e-4, "c33_multinomial": 2e-4,  # R's polr and multinom stop at a looser optimum and differentiate numerically
          "d50_duncan": 2e-4, "d50_tukey": 2e-4,  # R's qtukey is accurate to about four digits
          "f69": 0.08, "f69_number": 0.15, "f71_forest": 0.05,  # random forests: chance differs between programs
+         "i105": 5e-5, "i105_mean": 1e-3, "i105_drift": 5e-5, "i105_auto": 5e-5, "i105_se": 5e-3, "i105_mean_se": 5e-3, "i106_se": 1e-4,  # numerical optimum and derivatives
+         "i104_p": 0.01,  # MacKinnon's 1994 and 1996 tables
+         "i107_limits": 1e-4, "i107_ardl_limits": 0.01,  # published tables, simulated and rounded
          "b24_fisher": 2e-4, "b12_exact": 1e-6}
 ABS = {"b22_tukey": 1e-10}  # p near 1e-9: beyond the accuracy of either ptukey routine
 cases = json.load(open(f"{ROOT}/validation/cases.json"))

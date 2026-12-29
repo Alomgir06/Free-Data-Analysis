@@ -1,0 +1,100 @@
+{
+  "id": "i118_regression_diagnostics",
+  "number": 118,
+  "name": "Regression diagnostics (VIF, Breusch-Pagan, Durbin-Watson)",
+  "group": "I",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Checking whether the assumptions of a linear regression hold before you trust its p values.",
+  "shape": "One row per observation. For the autocorrelation tests the rows must be in time order.",
+  "inputs": [
+    {
+      "key": "time",
+      "label": "Date or time (optional: else rows are taken in order)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "y",
+      "label": "Outcome",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "predictors",
+      "label": "Predictors",
+      "type": "columns",
+      "kind": "any"
+    },
+    {
+      "key": "lags",
+      "label": "Lags for the Breusch-Godfrey test",
+      "type": "number",
+      "default": 1,
+      "min": 1,
+      "max": 12
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Residuals against fitted values",
+    "Q-Q plot of residuals",
+    "Influence"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "macro",
+    "params": {
+      "time": "Year",
+      "y": "Employed",
+      "predictors": [
+        "GNP",
+        "Unemployed",
+        "Armed.Forces"
+      ]
+    }
+  },
+  "interpretation": [
+    {
+      "text": "Checks that raise a concern: {{problems}}.",
+      "if": "problems"
+    },
+    {
+      "text": "None of the checks raises a clear concern. With few rows, problems can stay hidden.",
+      "unless": "problems"
+    },
+    {
+      "text": "The robust standard errors in the coefficient table remain valid under unequal spread (HC3) or also under autocorrelation (Newey-West).",
+      "if": "problems"
+    }
+  ],
+  "results": [
+    {
+      "text": "Largest VIF = {{vif:2}} ({{vif_name}}); Breusch-Pagan χ²({{bp_df}}) = {{bp:2}}, {{bp_p:p}}; Durbin-Watson = {{dw:2}}, {{dw_p:p}}; Breusch-Godfrey χ²({{bg_df}}) = {{bg:2}}, {{bg_p:p}}; Jarque-Bera {{jb_p:p}} (n = {{n}})."
+    },
+    {
+      "text": "Ramsey's RESET test: F({{reset_df1}}, {{reset_df2}}) = {{reset:2}}, {{reset_p:p}}.",
+      "if": "reset"
+    }
+  ],
+  "methods": [
+    {
+      "text": "The assumptions of the linear regression of {{y}} were checked with variance inflation factors, the studentised Breusch-Pagan test, White's test, the Durbin-Watson and Breusch-Godfrey tests, Ramsey's RESET test and the Jarque-Bera test."
+    }
+  ]
+}

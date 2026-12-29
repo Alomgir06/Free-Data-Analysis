@@ -1,0 +1,150 @@
+{
+  "id": "i115_financial_ratios",
+  "number": 115,
+  "name": "Financial ratio and trend",
+  "group": "I",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Reading a company's accounts: profitability, liquidity, debt, efficiency and growth over the years.",
+  "shape": "One row per year, with one column per item of the accounts. Choose the items you have.",
+  "inputs": [
+    {
+      "key": "time",
+      "label": "Year",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "revenue",
+      "label": "Revenue or sales (optional)",
+      "type": "column",
+      "kind": "numeric",
+      "optional": true
+    },
+    {
+      "key": "cogs",
+      "label": "Cost of goods sold (optional)",
+      "type": "column",
+      "kind": "numeric",
+      "optional": true
+    },
+    {
+      "key": "ebit",
+      "label": "Operating profit (EBIT) (optional)",
+      "type": "column",
+      "kind": "numeric",
+      "optional": true
+    },
+    {
+      "key": "interest",
+      "label": "Interest expense (optional)",
+      "type": "column",
+      "kind": "numeric",
+      "optional": true
+    },
+    {
+      "key": "net",
+      "label": "Net profit (optional)",
+      "type": "column",
+      "kind": "numeric",
+      "optional": true
+    },
+    {
+      "key": "current_assets",
+      "label": "Current assets (optional)",
+      "type": "column",
+      "kind": "numeric",
+      "optional": true
+    },
+    {
+      "key": "inventory",
+      "label": "Inventory (optional)",
+      "type": "column",
+      "kind": "numeric",
+      "optional": true
+    },
+    {
+      "key": "receivables",
+      "label": "Receivables (optional)",
+      "type": "column",
+      "kind": "numeric",
+      "optional": true
+    },
+    {
+      "key": "current_liabilities",
+      "label": "Current liabilities (optional)",
+      "type": "column",
+      "kind": "numeric",
+      "optional": true
+    },
+    {
+      "key": "assets",
+      "label": "Total assets (optional)",
+      "type": "column",
+      "kind": "numeric",
+      "optional": true
+    },
+    {
+      "key": "equity",
+      "label": "Shareholders' equity (optional)",
+      "type": "column",
+      "kind": "numeric",
+      "optional": true
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Trend, first year = 100",
+    "Profitability"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "accounts",
+    "params": {
+      "time": "Year",
+      "revenue": "Revenue",
+      "cogs": "Cost of goods",
+      "ebit": "EBIT",
+      "interest": "Interest",
+      "net": "Net profit",
+      "current_assets": "Current assets",
+      "inventory": "Inventory",
+      "receivables": "Receivables",
+      "current_liabilities": "Current liabilities",
+      "assets": "Total assets",
+      "equity": "Equity"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "Between {{from}} and {{to}}, {{main}} grew by {{cagr:1}}% a year on average.",
+      "if": "growth"
+    },
+    {
+      "text": "In {{to}}: {{latest}}."
+    },
+    {
+      "text": "Compare these ratios with firms in the same industry; what is normal differs widely between industries."
+    }
+  ],
+  "results": [
+    {
+      "text": "In {{to}}: {{latest}}."
+    },
+    {
+      "text": "{{main}} grew at a compound annual rate of {{cagr:1}}% from {{from}} to {{to}}.",
+      "if": "growth"
+    }
+  ],
+  "methods": [
+    {
+      "text": "Ratios were calculated from the {{years}} yearly accounts, using year-end balances. Growth is the compound annual growth rate."
+    }
+  ]
+}

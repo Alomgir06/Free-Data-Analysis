@@ -1,0 +1,144 @@
+{
+  "id": "i114_event_study",
+  "number": 114,
+  "name": "Event study",
+  "group": "I",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Measuring how share prices reacted to an event, such as a merger, a law or results.",
+  "shape": "One row per trading day, with one column for the market index and one per share.",
+  "inputs": [
+    {
+      "key": "time",
+      "label": "Date or day number",
+      "type": "column",
+      "kind": "any"
+    },
+    {
+      "key": "market",
+      "label": "Market index",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "firms",
+      "label": "Shares",
+      "type": "columns",
+      "kind": "numeric"
+    },
+    {
+      "key": "kind",
+      "label": "The columns hold",
+      "type": "select",
+      "default": "price",
+      "options": [
+        {
+          "value": "price",
+          "label": "Prices"
+        },
+        {
+          "value": "decimal",
+          "label": "Returns, such as 0.02"
+        },
+        {
+          "value": "percent",
+          "label": "Returns in percent, such as 2"
+        }
+      ]
+    },
+    {
+      "key": "event",
+      "label": "Event day, written as in the data",
+      "type": "text",
+      "default": ""
+    },
+    {
+      "key": "before",
+      "label": "Days before the event to include",
+      "type": "number",
+      "default": 5,
+      "min": 0,
+      "max": 60
+    },
+    {
+      "key": "after",
+      "label": "Days after the event to include",
+      "type": "number",
+      "default": 5,
+      "min": 0,
+      "max": 60
+    },
+    {
+      "key": "estimate",
+      "label": "Days used to learn the normal return",
+      "type": "number",
+      "default": 120,
+      "min": 20,
+      "max": 1000
+    },
+    {
+      "key": "gap",
+      "label": "Days left out between the two",
+      "type": "number",
+      "default": 10,
+      "min": 0,
+      "max": 250
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Cumulative abnormal return"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "stocks",
+    "params": {
+      "time": "Day",
+      "market": "FTSE",
+      "firms": [
+        "DAX",
+        "SMI",
+        "CAC"
+      ],
+      "kind": "price",
+      "event": "300"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "From {{before}} days before to {{after}} days after the event, the average share returned {{caar:2}} percentage points more than the market model predicts ({{p:p}}).",
+      "if": "significant"
+    },
+    {
+      "text": "The data do not show a clear abnormal return around the event (average {{caar:2}} percentage points, {{p:p}}). Not finding one is not proof that there is none.",
+      "unless": "significant"
+    },
+    {
+      "text": "Other news in the same days would be counted as part of the effect."
+    }
+  ],
+  "results": [
+    {
+      "text": "Cumulative abnormal return over days -{{before}} to +{{after}}: {{caar:2}}% on average over {{k}} share(s), t({{df}}) = {{t:2}}, {{p:p}}; estimation window {{m}} days."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Normal returns were predicted by the market model, estimated over {{m}} days that end {{gap}} days before the event window. The standard error allows for the uncertainty of the estimates and for the correlation between the shares."
+    }
+  ]
+}

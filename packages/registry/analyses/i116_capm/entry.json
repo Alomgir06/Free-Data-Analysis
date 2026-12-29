@@ -1,0 +1,131 @@
+{
+  "id": "i116_capm",
+  "number": 116,
+  "name": "CAPM, beta, Sharpe ratio",
+  "group": "I",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Measuring the risk of shares or funds against the market, and their return for that risk.",
+  "shape": "One row per day, week or month, with one column for the market index and one per share or fund.",
+  "inputs": [
+    {
+      "key": "time",
+      "label": "Date or time (optional: else rows are taken in order)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "market",
+      "label": "Market index",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "assets",
+      "label": "Shares or funds",
+      "type": "columns",
+      "kind": "numeric"
+    },
+    {
+      "key": "kind",
+      "label": "The columns hold",
+      "type": "select",
+      "default": "price",
+      "options": [
+        {
+          "value": "price",
+          "label": "Prices"
+        },
+        {
+          "value": "decimal",
+          "label": "Returns, such as 0.02"
+        },
+        {
+          "value": "percent",
+          "label": "Returns in percent, such as 2"
+        }
+      ]
+    },
+    {
+      "key": "rf",
+      "label": "Risk-free rate, % per year",
+      "type": "number",
+      "default": 0,
+      "min": -5,
+      "max": 100
+    },
+    {
+      "key": "per_year",
+      "label": "Time points per year (252 daily, 52 weekly, 12 monthly)",
+      "type": "number",
+      "default": 252,
+      "min": 1,
+      "max": 366
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Return against the market",
+    "Beta"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "stocks",
+    "params": {
+      "time": "Day",
+      "market": "FTSE",
+      "assets": [
+        "DAX",
+        "SMI",
+        "CAC"
+      ],
+      "kind": "price",
+      "rf": 5,
+      "per_year": 252
+    }
+  },
+  "interpretation": [
+    {
+      "text": "{{first}} has a beta of {{beta:2}} ({{conf}}% CI {{low:2}} to {{high:2}}): when the market moves 1%, it moves about {{beta:2}}% on average."
+    },
+    {
+      "text": "Its return beyond what CAPM predicts (alpha) is {{alpha_year:1}}% a year, which cannot be told apart from zero ({{alpha_p:p}}).",
+      "unless": "alpha"
+    },
+    {
+      "text": "Its return beyond what CAPM predicts (alpha) is {{alpha_year:1}}% a year ({{alpha_p:p}}).",
+      "if": "alpha"
+    },
+    {
+      "text": "Highest return for its total risk (Sharpe ratio): {{best}}, {{sharpe:2}}."
+    },
+    {
+      "text": "Past figures do not predict future returns, and this is not investment advice."
+    }
+  ],
+  "results": [
+    {
+      "text": "{{first}}: β = {{beta:3}} ({{conf}}% CI {{low:3}} to {{high:3}}), α = {{alpha_year:2}}% per year ({{alpha_p:p}}), R² = {{r2:3}}, Sharpe ratio = {{sharpe_first:2}}, n = {{n}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Excess returns were regressed on the excess return of {{market}} by least squares. The risk-free rate was {{rf}}% per year. Sharpe ratios were scaled to a year with the square root of {{per_year}}."
+    }
+  ]
+}

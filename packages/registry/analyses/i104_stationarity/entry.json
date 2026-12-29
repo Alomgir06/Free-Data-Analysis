@@ -1,0 +1,110 @@
+{
+  "id": "i104_stationarity",
+  "number": 104,
+  "name": "Stationarity (ADF, KPSS)",
+  "group": "I",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Checking whether a series keeps a stable level, which most time-series models require.",
+  "shape": "One row per time point, such as a month or year, in equal steps.",
+  "inputs": [
+    {
+      "key": "time",
+      "label": "Date or time (optional: else rows are taken in order)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "values",
+      "label": "Series",
+      "type": "columns",
+      "kind": "numeric"
+    },
+    {
+      "key": "trend",
+      "label": "The series moves around",
+      "type": "select",
+      "default": "c",
+      "options": [
+        {
+          "value": "c",
+          "label": "A constant level"
+        },
+        {
+          "value": "ct",
+          "label": "A straight trend"
+        }
+      ]
+    },
+    {
+      "key": "lags",
+      "label": "Lags in the ADF test (-1: choose by AIC)",
+      "type": "number",
+      "default": -1,
+      "min": -1,
+      "max": 30
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Series and first differences"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "canada",
+    "params": {
+      "time": "Quarter",
+      "values": [
+        "e",
+        "prod",
+        "rw",
+        "U"
+      ]
+    }
+  },
+  "interpretation": [
+    {
+      "text": "{{series}}: both tests point to a stationary series.",
+      "if": "stationary"
+    },
+    {
+      "text": "{{series}}: both tests point to a series that is not stationary; take differences before using a model that needs stationarity.",
+      "if": "unit"
+    },
+    {
+      "text": "{{series}}: the two tests do not agree, so the data do not settle the question.",
+      "if": "mixed"
+    },
+    {
+      "text": "Suggested number of differences for each series: {{orders}}."
+    },
+    {
+      "text": "The tests ask opposite questions. ADF assumes a unit root (not stationary) and looks for evidence against it; KPSS assumes stationarity."
+    }
+  ],
+  "results": [
+    {
+      "text": "{{series}}: ADF = {{adf:3}}, {{adf_p:p}} ({{adf_lags}} lags); KPSS = {{kpss:3}}, p {{kpss_word}} (n = {{n}})."
+    }
+  ],
+  "methods": [
+    {
+      "text": "Stationarity was tested with the augmented Dickey-Fuller test (MacKinnon p values) and the KPSS test, around a {{around}}, in levels and first differences."
+    }
+  ]
+}

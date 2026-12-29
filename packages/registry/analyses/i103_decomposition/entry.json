@@ -1,0 +1,98 @@
+{
+  "id": "i103_decomposition",
+  "number": 103,
+  "name": "Time-series decomposition",
+  "group": "I",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Splitting a series into its trend, its seasonal pattern and the rest.",
+  "shape": "One row per time point, such as a month or year, in equal steps.",
+  "inputs": [
+    {
+      "key": "time",
+      "label": "Date or time (optional: else rows are taken in order)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "value",
+      "label": "Series",
+      "type": "column",
+      "kind": "numeric"
+    },
+    {
+      "key": "period",
+      "label": "Points per season (0: read from the dates; 12 for monthly, 4 for quarterly)",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 400
+    },
+    {
+      "key": "method",
+      "label": "Method",
+      "type": "select",
+      "default": "stl",
+      "options": [
+        {
+          "value": "stl",
+          "label": "STL: seasonal pattern may change slowly"
+        },
+        {
+          "value": "additive",
+          "label": "Classical, additive"
+        },
+        {
+          "value": "multiplicative",
+          "label": "Classical, multiplicative: swings grow with the level"
+        }
+      ]
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Components",
+    "Seasonal pattern"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "airpassengers",
+    "params": {
+      "time": "Month",
+      "value": "Passengers",
+      "method": "multiplicative"
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The trend moved from {{first}} to {{last}}. The seasonal pattern is highest at {{peak}} and lowest at {{low}}."
+    },
+    {
+      "text": "On a scale from 0 to 1, the trend has strength {{ft:2}} and the season {{fs:2}}."
+    },
+    {
+      "text": "The seasonal pattern is weak and may be only noise.",
+      "if": "weak"
+    }
+  ],
+  "results": [
+    {
+      "text": "Decomposition of {{value}} ({{method_name}}, {{n}} points, {{period}} per season): strength of trend {{ft:2}}, strength of seasonality {{fs:2}}; seasonal peak at {{peak}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "{{value}} was decomposed by {{method_name}} decomposition with {{period}} points per season."
+    },
+    {
+      "text": "Strengths follow Hyndman and Athanasopoulos: 1 minus the variance of the remainder relative to that of the component plus remainder."
+    }
+  ]
+}

@@ -5,7 +5,7 @@ const here = new URL("./", import.meta.url);
 const r = new WebR();
 await r.init();
 // Give a name (e.g. "md_graphs") to redo only that file.
-const sets = { groups_a_b: ["outliers", "pwr", "dunn.test", "mvtnorm"], md_graphs: [], correlation_regression: [], regression_more: ["MASS", "nnet"], laboratory: ["MASS", "drc"], clinical: ["survival", "irr", "vcd", "pROC", "MASS", "psych"], survey: ["psychTools"], multivariate: ["MASS", "cluster", "class", "glmnet", "dbscan", "randomForest", "irr", "pROC"] };
+const sets = { groups_a_b: ["outliers", "pwr", "dunn.test", "mvtnorm"], md_graphs: [], correlation_regression: [], regression_more: ["MASS", "nnet"], laboratory: ["MASS", "drc"], clinical: ["survival", "irr", "vcd", "pROC", "MASS", "psych"], survey: ["psychTools"], multivariate: ["MASS", "cluster", "class", "glmnet", "dbscan", "randomForest", "irr", "pROC"], time_series: ["vars", "urca", "tseries", "forecast", "ARDL"], economics: ["sandwich", "lmtest", "tseries"] };
 mkdirSync(new URL("datasets/", here), { recursive: true });
 for (const [name, pkgs] of Object.entries(sets).filter(([n]) => !process.argv[2] || n === process.argv[2])) {
   if (pkgs.length) await r.installPackages(pkgs, { quiet: true });

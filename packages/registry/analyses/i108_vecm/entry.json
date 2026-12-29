@@ -1,0 +1,106 @@
+{
+  "id": "i108_vecm",
+  "number": 108,
+  "name": "VECM",
+  "group": "I",
+  "tier": "free",
+  "runtime": "browser",
+  "when": "Modelling cointegrated series: their long-run relation and how fast each returns to it.",
+  "shape": "One row per time point, such as a month or year, in equal steps.",
+  "inputs": [
+    {
+      "key": "time",
+      "label": "Date or time (optional: else rows are taken in order)",
+      "type": "column",
+      "kind": "any",
+      "optional": true
+    },
+    {
+      "key": "values",
+      "label": "Series, main one first",
+      "type": "columns",
+      "kind": "numeric"
+    },
+    {
+      "key": "rank",
+      "label": "Long-run relations (0: choose by the trace test)",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 5
+    },
+    {
+      "key": "lags",
+      "label": "Lags in levels (0: choose by AIC)",
+      "type": "number",
+      "default": 0,
+      "min": 0,
+      "max": 12
+    },
+    {
+      "key": "alpha",
+      "label": "Significance level",
+      "type": "number",
+      "default": 0.05,
+      "min": 0.0001,
+      "max": 0.5
+    }
+  ],
+  "needsData": true,
+  "figures": [
+    "Distance from the long-run relation",
+    "Speed of adjustment"
+  ],
+  "packages": [
+    "numpy",
+    "scipy",
+    "pandas",
+    "statsmodels",
+    "matplotlib"
+  ],
+  "demo": {
+    "dataset": "denmark",
+    "params": {
+      "time": "Quarter",
+      "values": [
+        "LRM",
+        "LRY",
+        "IBO",
+        "IDE"
+      ],
+      "rank": 1,
+      "lags": 2
+    }
+  },
+  "interpretation": [
+    {
+      "text": "The model holds {{rank}} long-run relation(s). Series that move back towards the first relation after a gap: {{movers}}.",
+      "if": "moves"
+    },
+    {
+      "text": "No series clearly moves back towards the first long-run relation, which casts doubt on it.",
+      "unless": "moves"
+    },
+    {
+      "text": "A series with no clear adjustment is called weakly exogenous: it leads, and the others follow."
+    }
+  ],
+  "results": [
+    {
+      "text": "VECM with {{rank}} cointegrating relation(s) and {{lags}} lags in levels, n = {{n}}. Adjustment of {{first}}: {{speed:3}} per period, {{p:p}}."
+    }
+  ],
+  "methods": [
+    {
+      "text": "A vector error-correction model with an unrestricted constant was estimated by Johansen's maximum likelihood method. The long-run relation is scaled to {{first}}."
+    },
+    {
+      "text": "The number of relations was chosen by the trace test at the 5% level.",
+      "if": "auto_rank"
+    },
+    {
+      "text": "The number of lags was chosen by AIC.",
+      "if": "auto"
+    }
+  ]
+}
